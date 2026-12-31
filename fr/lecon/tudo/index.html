@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tout rassembler — Kubernetes Visual</title>
+<meta name="description" content="Du doigt posé sur un téléphone jusqu’au conteneur, avec toutes les pièces qui travaillent ensemble. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/tudo/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/tudo/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Tout rassembler">
+<meta property="og:description" content="Du doigt posé sur un téléphone jusqu’au conteneur, avec toutes les pièces qui travaillent ensemble.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tout rassembler">
+<meta name="twitter:description" content="Du doigt posé sur un téléphone jusqu’au conteneur, avec toutes les pièces qui travaillent ensemble.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Tout rassembler","description":"Du doigt posé sur un téléphone jusqu’au conteneur, avec toutes les pièces qui travaillent ensemble.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT5M","educationalLevel":"Débutant","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Sécurité et vue d’ensemble · <a href="../../../licao/tudo/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/tudo/" hreflang="en" lang="en">English</a></p>
+<h1>Tout rassembler</h1>
+<p class="lede">Du doigt posé sur un téléphone jusqu’au conteneur, avec toutes les pièces qui travaillent ensemble.</p>
+<p class="chips"><span>5 min</span><span>Débutant</span><span>3 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#tudo-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Suivre une requête du client jusqu’au pod</li><li>Voir le plan de contrôle travailler en coulisses</li><li>Revoir le rôle de chaque pièce</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Résumé</span>Le voyage d’une requête</h3>
+<p>Une cliente ouvre loja.com sur son téléphone. La requête arrive à l’Ingress, la réception publique, qui lit l’adresse et la transmet au Service api.</p>
+<p>Le Service choisit un des pods prêts, sur n’importe quel nœud, et la réponse fait le chemin inverse. Le tout en quelques millisecondes.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Résumé</span>Pendant ce temps, en coulisses</h3>
+<p>Le plan de contrôle ne participe pas à la requête, mais il surveille tout. Le HPA suit le CPU, les contrôleurs comptent les réplicas, le scheduler place les nouveaux pods, et le kubelet de chaque nœud fait les contrôles de santé.</p>
+<p>Si quelque chose tourne mal (un pod meurt, un nœud tombe, le trafic double), un membre de l’équipe s’en aperçoit et corrige, sans vous réveiller.</p>
+<p class="nt key"><b>Idée clé :</b> Votre travail passe de faire à déclarer. Vous décrivez l’état désiré ; Kubernetes travaille sans relâche pour que la réalité y corresponde.</p></section>
+<section class="st"><h3><span>Étape 3 · Résumé</span>Glossaire de poche</h3>
+<p>Avec ces pièces, vous pouvez déjà suivre la plupart des conversations sur Kubernetes.</p>
+<p class="nt good"><b>Bon à savoir :</b> Pour pratiquer : installez kind ou minikube sur votre ordinateur et créez votre premier Deployment.</p>
+<table><thead><tr><th>Pièce</th><th>En une phrase</th></tr></thead><tbody><tr><td>Conteneur</td><td>Une app emballée avec tout ce qu’il lui faut</td></tr><tr><td>Pod</td><td>Le logement du conteneur dans le cluster, avec une IP</td></tr><tr><td>Nœud</td><td>Une machine du cluster</td></tr><tr><td>Deployment</td><td>Combien de copies et quelle version</td></tr><tr><td>Service</td><td>Nom fixe et partage de la charge</td></tr><tr><td>Ingress</td><td>Porte d’entrée depuis internet</td></tr><tr><td>HPA</td><td>Ajuste le nombre de pods</td></tr><tr><td>Probes</td><td>Vérifient si un pod est prêt et vivant</td></tr><tr><td>RBAC</td><td>Qui peut faire quoi</td></tr><tr><td>Plan de contrôle</td><td>L’accueil qui décide de tout</td></tr></tbody></table>
+<pre><code>kubectl get all</code></pre></section>
+<a class="cta" href="../../../?lang=fr#tudo-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/rbac/" rel="prev">Leçon précédente : Sécurité et RBAC</a><a href="../../../fr/lecon/hardening/" rel="next">Leçon suivante : Sécurité du cluster : CIS, API, jetons, métadonnées et TLS</a></nav>
+</main>
+</body>
+</html>

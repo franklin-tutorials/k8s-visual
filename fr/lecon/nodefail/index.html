@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quand un nœud tombe — Kubernetes Visual</title>
+<meta name="description" content="Ce qui se passe, minute par minute, quand une machine du cluster disparaît, et pourquoi les pods ne sont pas remplacés tout de suite. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/nodefail/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/nodefail/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Quand un nœud tombe">
+<meta property="og:description" content="Ce qui se passe, minute par minute, quand une machine du cluster disparaît, et pourquoi les pods ne sont pas remplacés tout de suite.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quand un nœud tombe">
+<meta name="twitter:description" content="Ce qui se passe, minute par minute, quand une machine du cluster disparaît, et pourquoi les pods ne sont pas remplacés tout de suite.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Quand un nœud tombe","description":"Ce qui se passe, minute par minute, quand une machine du cluster disparaît, et pourquoi les pods ne sont pas remplacés tout de suite.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT12M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Exploitation · <a href="../../../licao/nodefail/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/nodefail/" hreflang="en" lang="en">English</a></p>
+<h1>Quand un nœud tombe</h1>
+<p class="lede">Ce qui se passe, minute par minute, quand une machine du cluster disparaît, et pourquoi les pods ne sont pas remplacés tout de suite.</p>
+<p class="chips"><span>12 min</span><span>Intermédiaire</span><span>12 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#nodefail-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre les battements de cœur des nœuds</li><li>Savoir quand un nœud passe à NotReady</li><li>Comprendre les taints automatiques et la tolérance de 5 minutes</li><li>Voir pourquoi StatefulSets et volumes restent bloqués</li><li>Débloquer la situation avec le taint out-of-service</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Chaque nœud dit qu’il est vivant</h3>
+<p>Le cluster a trois nœuds. L’API tourne en 3 réplicas, un par nœud, et la base (db-0, d’un StatefulSet) tourne sur node-3 avec son disque.</p>
+<p>Le kubelet de chaque nœud envoie un « je suis vivant » à l’API server toutes les 10 secondes, en renouvelant un objet appelé Lease. Dans le controller-manager, un contrôleur surveille ces signaux : le node lifecycle controller.</p>
+<p class="nt key"><b>Idée clé :</b> Kubernetes ne voit pas les machines. Il sait qu’un nœud est vivant uniquement parce que le kubelet continue de donner des nouvelles.</p></section>
+<section class="st"><h3><span>Étape 2 · Problème</span>0 s : la machine s’éteint</h3>
+<p>L’alimentation de node-3 a lâché. La machine a disparu, avec le réplica d’API et la base qui y tournaient.</p>
+<p>Mais pour le cluster, rien n’a encore changé : le nœud est toujours Ready et les pods toujours Running dans kubectl. Seule différence, le silence : les nouvelles de node-3 n’arrivent plus.</p>
+<p class="nt warn"><b>Attention :</b> Pendant les premières secondes, kubectl affiche Running pour des choses qui n’existent plus. Il montre le dernier état connu, pas l’état réel.</p>
+<pre><code>kubectl get nodes</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>50 s : le nœud passe à NotReady</h3>
+<p>Le contrôleur attend un peu avant de s’inquiéter : le node-monitor-grace-period, 50 secondes (c’était 40 s jusqu’à la version 1.31). Sans nouvelles pendant ce délai, il marque node-3 NotReady, avec l’état Unknown.</p>
+<p>Au même moment, il marque les pods de node-3 comme non prêts (Ready: False). Cela suffit à les retirer des endpoints des Services : désormais, aucun client n’est envoyé vers le nœud mort.</p>
+<p class="nt key"><b>Idée clé :</b> Le premier effet d’un nœud mort porte sur le trafic, pas sur les pods : en ~50 s, les Services cessent d’y envoyer des clients.</p>
+<p class="nt good"><b>Bon à savoir :</b> Entre 0 et 50 s, certaines requêtes arrivent encore sur le nœud mort et échouent. De nouvelles tentatives (retries) dans le client ou l’Ingress couvrent ce trou.</p>
+<pre><code>kubectl get nodes</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Le nœud reçoit un panneau « fermé »</h3>
+<p>En même temps que NotReady, le contrôleur pose deux taints sur node-3 : node.kubernetes.io/unreachable avec l’effet NoSchedule, et le même avec l’effet NoExecute.</p>
+<p>Un taint est un panneau sur la porte du nœud. NoSchedule veut dire « pas de nouveaux pods ici », et le scheduler ignore donc node-3. NoExecute veut dire « ceux qui sont là doivent partir », mais seulement après le délai que chaque pod tolère.</p>
+<p class="nt good"><b>Bon à savoir :</b> Si la machine n’a perdu que son réseau, ses conteneurs continuent de tourner là-bas, sans rien savoir. C’est pourquoi Kubernetes est prudent avant de recréer des pods ailleurs.</p>
+<pre><code>kubectl describe node node-3</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Chaque pod tolère 5 minutes</h3>
+<p>Chaque pod reçoit, sans que vous le demandiez, une toleration pour ces taints : tolerationSeconds: 300. C’est comme dire « si mon nœud disparaît, j’attends 5 minutes avant de partir ».</p>
+<p>La raison : les brèves coupures réseau sont courantes. Si Kubernetes recréait tout au moindre hoquet, un switch qui redémarre ferait recréer la moitié du cluster pour rien.</p>
+<p class="nt key"><b>Idée clé :</b> Les pods du nœud mort ne sont expulsés qu’environ 5 minutes après NotReady. Au total, le nouveau réplica apparaît environ 5 min 50 s après la panne.</p>
+<p class="nt good"><b>Bon à savoir :</b> C’est réglable par pod : une toleration pour node.kubernetes.io/unreachable avec tolerationSeconds: 30 accélère beaucoup le remplacement sur un autre nœud. Bien pour les apps sans état ; risqué pour les bases de données.</p></section>
+<section class="st"><h3><span>Étape 6 · Solution</span>5 min 50 s : les pods sont expulsés</h3>
+<p>Le délai est écoulé. Le contrôleur supprime les pods de node-3, qui apparaissent maintenant comme Terminating.</p>
+<p>Le ReplicaSet de l’API remarque qu’il n’a plus que 2 vrais réplicas et en crée un nouveau. Le scheduler choisit node-1, qui a de la place, et respecte le taint : node-3 n’est même pas envisagé. En quelques secondes, l’API est revenue à 3 réplicas prêts.</p>
+
+<pre><code>kubectl get pods -o wide</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>L’ancien pod reste Terminating</h3>
+<p>L’ancien pod d’API reste affiché Terminating, parfois pendant des heures. Pour disparaître vraiment, il faudrait que le kubelet de node-3 confirme avoir arrêté le conteneur, et il n’est pas là pour répondre.</p>
+<p>Pour un Deployment, peu importe : il a déjà créé le remplaçant et ne compte pas les pods en cours de suppression. Le pod « zombie » occupe juste une ligne dans kubectl.</p>
+<p class="nt warn"><b>Attention :</b> Des pods bloqués en Terminating sur un nœud NotReady, c’est normal. Cela ne veut pas dire que le cluster est bloqué.</p></section>
+<section class="st"><h3><span>Étape 8 · Problème</span>La base ne revient pas toute seule</h3>
+<p>db-0, c’est différent. Un StatefulSet promet qu’il n’y aura jamais deux pods du même nom en même temps. Tant que l’ancien db-0 est Terminating, il n’en crée pas d’autre.</p>
+<p>Et le cluster ne peut pas savoir si la machine est morte ou a seulement perdu le réseau, avec la base qui écrit toujours sur le disque. Un second db-0 pourrait signifier deux bases écrivant sur les mêmes données.</p>
+<p class="nt key"><b>Idée clé :</b> Pour un Deployment, un nœud mort se règle tout seul en 6 minutes environ. Pour un StatefulSet, quelqu’un doit confirmer que la machine est vraiment morte.</p>
+<pre><code>kubectl get pods -l app=db</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Problème</span>Forcer la suppression ne suffit pas</h3>
+<p>Beaucoup de gens forcent la suppression : kubectl delete pod db-0 --force --grace-period=0. L’ancien pod disparaît du cluster et le StatefulSet crée le nouveau db-0 sur node-2.</p>
+<p>Mais le disque de la base (ReadWriteOnce) est toujours enregistré comme attaché à node-3. Le nouveau pod reste en ContainerCreating avec une erreur Multi-Attach, car un volume RWO ne peut être attaché qu’à un nœud à la fois. Kubernetes attend encore 6 minutes avant de le détacher de force.</p>
+<p class="nt warn"><b>Attention :</b> --force ne supprime que l’enregistrement dans le cluster ; il n’éteint rien. Utilisez-le seulement si vous êtes sûr que la machine est éteinte, sinon vous risquez deux bases sur le même disque.</p>
+<pre><code>kubectl delete pod db-0 --force --grace-period=0</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Solution</span>La bonne méthode : dire que le nœud est mort</h3>
+<p>Depuis la version 1.28, il existe une méthode officielle : après avoir confirmé que la machine est éteinte, vous posez le taint node.kubernetes.io/out-of-service sur le nœud.</p>
+<p>C’est comme dire au cluster « crois-moi, cette machine ne reviendra pas de sitôt ». Kubernetes supprime aussitôt les pods bloqués, détache les volumes et laisse le StatefulSet recréer db-0 sur un autre nœud, sans attendre les 6 minutes.</p>
+<p class="nt good"><b>Bon à savoir :</b> Dans le cloud, quand la VM est supprimée, le cloud controller manager retire en général l’objet Node du cluster, avec un effet similaire.</p>
+<pre><code>kubectl taint nodes node-3 node.kubernetes.io/out-of-service=nodeshutdown:NoExecute</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Solution</span>La machine revient, mais reste vide</h3>
+<p>L’alimentation a été remplacée et node-3 a redémarré. Le kubelet redonne des nouvelles, le nœud passe à Ready et les taints unreachable disparaissent tout seuls. Le taint out-of-service, lui, se retire à la main.</p>
+<p>Les pods ne retournent pas sur node-3 : Kubernetes ne rééquilibre pas ce qui tourne déjà. node-3 ne reçoit que les pods créés à partir de maintenant. Pour répartir de nouveau, utilisez kubectl rollout restart ou un outil comme le descheduler.</p>
+
+<pre><code>kubectl taint nodes node-3 node.kubernetes.io/out-of-service-</code></pre></section>
+<section class="st"><h3><span>Étape 12 · Résumé</span>Résumé : la chronologie d’un nœud mort</h3>
+<p>Quand un nœud tombe, Kubernetes commence par s’inquiéter, puis l’isole, et ne recrée qu’ensuite. Chaque étape a son minuteur, et tous sont réglables.</p>
+<p>Pour moins souffrir : au moins 2 réplicas, répartis sur plusieurs nœuds (topologySpreadConstraints ou anti-affinité), et des retries. Un PodDisruptionBudget ne protège pas contre la mort d’une machine ; il ne vaut que pour les évacuations planifiées, comme un drain.</p>
+
+<table><thead><tr><th>Quand</th><th>Ce qui se passe</th></tr></thead><tbody><tr><td>0 s</td><td>Le nœud ne donne plus de nouvelles ; rien ne change dans kubectl</td></tr><tr><td>~50 s</td><td>NotReady, pods hors des Services, taints unreachable</td></tr><tr><td>~5 min 50 s</td><td>Pods expulsés ; le Deployment en recrée ailleurs</td></tr><tr><td>StatefulSet</td><td>Attend une confirmation : out-of-service ou --force</td></tr><tr><td>Volume RWO</td><td>Libéré seulement avec out-of-service ou après 6 min de plus</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#nodefail-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/probes/" rel="prev">Leçon précédente : Contrôles de santé : readiness, liveness et startup</a><a href="../../../fr/lecon/helm/" rel="next">Leçon suivante : Helm et Kustomize</a></nav>
+</main>
+</body>
+</html>

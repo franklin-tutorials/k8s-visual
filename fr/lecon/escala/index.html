@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mise à l’échelle automatique — Kubernetes Visual</title>
+<meta name="description" content="C’est le Black Friday. Comment le cluster grandit tout seul au moment du pic et rétrécit la nuit. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/escala/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/escala/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Mise à l’échelle automatique">
+<meta property="og:description" content="C’est le Black Friday. Comment le cluster grandit tout seul au moment du pic et rétrécit la nuit.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mise à l’échelle automatique">
+<meta name="twitter:description" content="C’est le Black Friday. Comment le cluster grandit tout seul au moment du pic et rétrécit la nuit.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Mise à l’échelle automatique","description":"C’est le Black Friday. Comment le cluster grandit tout seul au moment du pic et rétrécit la nuit.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT12M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Exploitation · <a href="../../../licao/escala/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/escala/" hreflang="en" lang="en">English</a></p>
+<h1>Mise à l’échelle automatique</h1>
+<p class="lede">C’est le Black Friday. Comment le cluster grandit tout seul au moment du pic et rétrécit la nuit.</p>
+<p class="chips"><span>12 min</span><span>Intermédiaire</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#escala-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Distinguer échelle verticale et horizontale</li><li>Comprendre les requests de CPU et de mémoire</li><li>Ajuster les pods automatiquement avec le HPA</li><li>Ajuster les machines avec le Cluster Autoscaler</li><li>Connaître les limites de l’autoscaling</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Un mardi tranquille</h3>
+<p>Mille personnes parcourent la boutique. Deux pods d’API suffisent largement, avec un CPU autour de 30 % : il reste de la marge.</p>
+<p>Remarquez le HPA à gauche. Ce sera le héros de cette leçon.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Problème</span>Le Black Friday arrive</h3>
+<p>Le trafic est multiplié par cinq. Pire : beaucoup de gens passent commande, et chaque commande est une requête lourde (les petits carrés du diagramme).</p>
+<p>Le CPU des deux pods dépasse 90 %, les pages ralentissent et certaines requêtes commencent à échouer.</p>
+<p class="nt warn"><b>Attention :</b> Un pod à 95 % de CPU ne tombe pas d’un coup. Il ralentit d’abord, puis arrivent les erreurs de délai dépassé (timeout).</p></section>
+<section class="st"><h3><span>Étape 3 · Compromis</span>Option 1 : des pods plus gros</h3>
+<p>Vous pouvez donner plus de CPU à chaque pod, de 2 à 4. C’est la mise à l’échelle verticale : agrandir chaque pièce.</p>
+<p>Mais pour changer de taille, le pod doit être recréé. Pendant l’échange, un pod de moins sert les clients et l’autre s’enfonce encore. Et il y a un plafond : un pod ne peut pas être plus gros que le nœud où il vit.</p>
+<p class="nt warn"><b>Attention :</b> L’échelle verticale a une limite et provoque des interruptions. Elle sert à ajuster, pas à absorber un pic.</p></section>
+<section class="st"><h3><span>Étape 4 · Solution</span>Option 2 : plus de pods</h3>
+<p>Au lieu de pods plus gros, plus de pods de la même taille. Vous passez le nombre de réplicas de 2 à 4, et le Service partage le trafic entre tous.</p>
+<p>Le CPU tombe à environ 50 %. C’est la mise à l’échelle horizontale, et elle n’a pas de plafond strict : on peut toujours en ajouter.</p>
+<p class="nt key"><b>Idée clé :</b> L’échelle horizontale fonctionne parce que les pods d’API sont identiques et ne gardent pas de données. N’importe lequel peut servir n’importe quel client.</p>
+<pre><code>kubectl scale deployment api --replicas=4</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Requests : réserver une table</h3>
+<p>Chaque pod déclare ce dont il a besoin pour travailler, par exemple un demi-CPU et 256 Mo de mémoire. C’est ce qu’on appelle les requests.</p>
+<p>Le scheduler utilise ce chiffre comme une réservation au restaurant : il ne place un pod que sur un nœud qui a encore de la place à réserver. Sans requests, il surchargerait un nœud sans s’en rendre compte.</p>
+<p class="nt good"><b>Bon à savoir :</b> Il existe aussi des limits : le maximum qu’un pod peut utiliser. S’il dépasse la limite de mémoire, il est tué (le fameux OOMKilled de la leçon sur les pods).</p></section>
+<section class="st"><h3><span>Étape 6 · Solution</span>HPA : le pilote automatique</h3>
+<p>Changer le nombre de réplicas à la main fonctionne, mais personne ne passe la nuit à regarder des graphiques. Le Horizontal Pod Autoscaler (HPA) le fait pour vous.</p>
+<p>Toutes les 15 secondes, il compare le CPU moyen à la cible, ici 70 %. Au-dessus de la cible, il ajoute des réplicas ; bien en dessous, il en retire.</p>
+<p class="nt key"><b>Idée clé :</b> Le calcul est simple : réplicas = actuels × usage ÷ cible. Avec 4 pods à 95 % et une cible de 70 % : 4 × 95 ÷ 70 = 5,4, arrondi à 6 pods.</p>
+<pre><code>kubectl autoscale deployment api --cpu-percent=70 --min=2 --max=10</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Problème</span>Plus de place</h3>
+<p>Le trafic a encore grimpé et le HPA a demandé un septième pod. Mais les deux nœuds sont pleins : les réservations (requests) occupent déjà toute la place, y compris celles d’autres apps, en gris.</p>
+<p>Le nouveau pod est Pending (en attente) : il existe dans le carnet, mais le scheduler ne lui trouve pas de place.</p>
+<p class="nt warn"><b>Attention :</b> Un pod Pending signifie souvent qu’il manque des machines, pas que l’app est cassée.</p>
+<pre><code>kubectl get pods --field-selector=status.phase=Pending</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Solution</span>Le cluster reçoit une nouvelle machine</h3>
+<p>Le Cluster Autoscaler repère le pod Pending et demande une nouvelle machine au fournisseur cloud (sur AWS, Karpenter joue le même rôle).</p>
+<p>Une ou deux minutes plus tard, node-3 rejoint le cluster et le pod en attente y démarre enfin.</p>
+<p class="nt key"><b>Idée clé :</b> Le HPA crée des pods ; le Cluster Autoscaler crée des machines. Chacun a besoin de l’autre pour absorber le pic.</p></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>La nuit : l’heure de rétrécir</h3>
+<p>À 4 h du matin, presque personne n’achète. Le CPU étant bas, le HPA retire peu à peu des réplicas, jusqu’au minimum de 2. Il attend environ 5 minutes avant de réduire, pour éviter l’effet yo-yo.</p>
+<p>node-3 se retrouve vide et le Cluster Autoscaler le rend au cloud. Vous ne payez le pic que tant qu’il dure.</p>
+</section>
+<section class="st"><h3><span>Étape 10 · Compromis</span>Compromis : ce n’est pas instantané</h3>
+<p>Une vente flash commence à 20 h pile. Le HPA réagit en quelques secondes et demande des pods, mais ils ne rentrent pas ; un nouveau nœud met 1 à 2 minutes à démarrer et doit encore télécharger l’image.</p>
+<p>Entre-temps, les pods existants peinent et certains clients voient des erreurs.</p>
+<p class="nt warn"><b>Attention :</b> Si vous savez qu’un pic arrive (lancement, campagne télé), augmentez le minimum de réplicas à l’avance. L’autoscaling réagit ; il ne prédit pas.</p></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : trois façons de s’adapter</h3>
+<p>Le duo le plus courant est HPA plus Cluster Autoscaler : les pods grandissent d’abord, les machines suivent.</p>
+<p class="nt good"><b>Bon à savoir :</b> Règle simple : des requests réalistes, un minimum de 2 réplicas et une cible de CPU entre 60 % et 70 %.</p>
+<table><thead><tr><th>Outil</th><th>Ce qu’il change</th><th>Quand l’utiliser</th></tr></thead><tbody><tr><td>HPA</td><td>Nombre de pods</td><td>Trafic qui monte et descend</td></tr><tr><td>Cluster Autoscaler</td><td>Nombre de nœuds</td><td>Pods sans place (Pending)</td></tr><tr><td>VPA</td><td>Taille de chaque pod</td><td>Ajuster requests et limits</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#escala-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/netpol/" rel="prev">Leçon précédente : NetworkPolicy</a><a href="../../../fr/lecon/sched/" rel="next">Leçon suivante : Scheduling : ressources, affinité et taints</a></nav>
+</main>
+</body>
+</html>

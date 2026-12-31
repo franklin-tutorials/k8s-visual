@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dépannage du cluster — Kubernetes Visual</title>
+<meta name="description" content="Le domaine le plus lourd de la CKA : trouver le problème avec méthode, du pod au nœud, puis au plan de contrôle. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/trouble/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/trouble/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Dépannage du cluster">
+<meta property="og:description" content="Le domaine le plus lourd de la CKA : trouver le problème avec méthode, du pod au nœud, puis au plan de contrôle.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dépannage du cluster">
+<meta name="twitter:description" content="Le domaine le plus lourd de la CKA : trouver le problème avec méthode, du pod au nœud, puis au plan de contrôle.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Dépannage du cluster","description":"Le domaine le plus lourd de la CKA : trouver le problème avec méthode, du pod au nœud, puis au plan de contrôle.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT14M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Administration du cluster · <a href="../../../licao/trouble/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/trouble/" hreflang="en" lang="en">English</a></p>
+<h1>Dépannage du cluster</h1>
+<p class="lede">Le domaine le plus lourd de la CKA : trouver le problème avec méthode, du pod au nœud, puis au plan de contrôle.</p>
+<p class="chips"><span>14 min</span><span>Intermédiaire</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#trouble-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Suivre une routine d’enquête fixe</li><li>Résoudre ImagePullBackOff, Pending et CrashLoopBackOff</li><li>Repérer les Services sans endpoints</li><li>Remettre en état un nœud NotReady</li><li>Rétablir le plan de contrôle avec crictl et les manifestes</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Une routine pour tout problème</h3>
+<p>Sous pression, suivez toujours le même ordre : kubectl get pour voir l’état, describe pour lire les événements, logs pour voir ce que l’app a dit.</p>
+<p>Si le problème vient du cluster lui-même, descendez d’un niveau : le nœud (kubelet, runtime) et, en dernier, les composants du plan de contrôle.</p>
+<p class="nt key"><b>Idée clé :</b> Le STATUS du pod dit déjà par où commencer : Pending, c’est le scheduling ; ImagePullBackOff, l’image ; CrashLoopBackOff, l’app ou sa configuration.</p>
+<pre><code>kubectl get pods -A | grep -v Running</code></pre></section>
+<section class="st"><h3><span>Étape 2 · Problème</span>ImagePullBackOff : l’image n’est pas arrivée</h3>
+<p>Le nœud n’a pas pu télécharger l’image. describe donne la raison dans les événements : nom ou tag erroné (nginx:1.2O, avec la lettre O), registre privé sans identifiants, ou registre hors service.</p>
+<p>Corrigez l’image dans le Deployment (kubectl set image) ou créez le Secret du registre et ajoutez-le à imagePullSecrets.</p>
+<p class="nt warn"><b>Attention :</b> Lisez la section Events de describe. Le message exact (not found, unauthorized) montre déjà la cause.</p>
+<pre><code>kubectl describe pod web</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Problème</span>Pending : personne n’a accepté le pod</h3>
+<p>Un pod Pending n’a en général pas été placé. describe affiche FailedScheduling et la raison : Insufficient cpu ou memory, nœud avec taint sans toleration, nodeSelector qu’aucun nœud ne satisfait, ou PVC non lié.</p>
+<p>La correction dépend de la raison : baisser les requests, libérer de la place, corriger le label ou la toleration, ou régler le PVC.</p>
+<p class="nt good"><b>Bon à savoir :</b> « 0/3 nodes are available: 3 Insufficient cpu » signifie que les 3 nœuds ont été écartés pour la même raison.</p></section>
+<section class="st"><h3><span>Étape 4 · Problème</span>CrashLoopBackOff : l’app démarre et meurt</h3>
+<p>Le conteneur démarre et s’arrête aussitôt, encore et encore. Le log actuel peut être vide ; utilisez kubectl logs --previous pour voir l’exécution qui a planté.</p>
+<p>Le code de sortie dans describe aide : 137 veut dire tué par manque de mémoire (OOMKilled) ou par un kill ; 1 est en général une erreur de l’app ; une commande ou un argument erroné apparaît aussi ici.</p>
+
+<table><thead><tr><th>Code de sortie</th><th>Cause fréquente</th></tr></thead><tbody><tr><td>0</td><td>Commande terminée (boucle manquante ?)</td></tr><tr><td>1</td><td>Erreur de l’application</td></tr><tr><td>127</td><td>Commande introuvable</td></tr><tr><td>137</td><td>Tué : OOM ou kill</td></tr></tbody></table>
+<pre><code>kubectl logs api-7d9 --previous</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Problème</span>Un Service sans endpoints</h3>
+<p>Les pods sont Running, mais personne n’arrive à joindre le Service. kubectl get endpointslices -l kubernetes.io/service-name=web affiche une colonne ENDPOINTS vide (&lt;unset&gt;).</p>
+<p>C’est presque toujours le selector : le Service cherche app=wbe et les pods ont app=web. Vérifiez aussi targetPort (le port du conteneur) et si les pods réussissent la readiness.</p>
+<p class="nt warn"><b>Attention :</b> Comparez kubectl describe svc (Selector, TargetPort) avec kubectl get pods --show-labels.</p>
+<pre><code>kubectl get endpointslices -l kubernetes.io/service-name=web</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Problème</span>Nœud NotReady</h3>
+<p>node-3 apparaît NotReady dans kubectl get nodes. Sans nouvelles du kubelet, le plan de contrôle n’y envoie plus de pods.</p>
+<p>Connectez-vous au nœud (ssh) et vérifiez le kubelet : systemctl status kubelet. Il peut être arrêté, incapable de parler au runtime, ou mal configuré.</p>
+<p class="nt warn"><b>Attention :</b> À l’examen, le kubelet est souvent arrêté ou désactivé exprès. systemctl enable --now kubelet règle les deux.</p>
+<pre><code>kubectl describe node node-3</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Lire le kubelet</h3>
+<p>journalctl -u kubelet montre la raison : mauvais chemin de certificat, fichier de configuration cassé, mauvais socket du runtime.</p>
+<p>La configuration est dans /var/lib/kubelet/config.yaml, et les identifiants pour parler à l’API server dans /etc/kubernetes/kubelet.conf. Corrigez, redémarrez et regardez le nœud revenir à Ready.</p>
+
+<pre><code>systemctl restart kubelet</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Problème</span>L’API server est tombé</h3>
+<p>kubectl répond « connection refused » sur le port 6443. Sans API server, kubectl ne fonctionne pas : impossible d’enquêter avec kubectl describe.</p>
+<p>Cela vient en général d’une erreur dans le manifeste du static pod /etc/kubernetes/manifests/kube-apiserver.yaml : une option erronée, un chemin de certificat qui n’existe pas.</p>
+<p class="nt warn"><b>Attention :</b> Le kubelet recrée le static pod à chaque modification du fichier. Une faute de frappe fait tomber l’API server immédiatement.</p></section>
+<section class="st"><h3><span>Étape 9 · Solution</span>crictl : voir les conteneurs sans kubectl</h3>
+<p>Sans API server, adressez-vous directement au runtime du nœud. crictl ps -a liste tous les conteneurs, y compris ceux qui ont planté ; crictl logs &lt;id&gt; montre l’erreur.</p>
+<p>Les logs sont aussi dans /var/log/pods et /var/log/containers. Corrigez le manifeste et attendez que le kubelet redémarre le static pod.</p>
+<p class="nt good"><b>Bon à savoir :</b> Avant de modifier un manifeste, gardez-en une copie hors du dossier manifests. Les fichiers en trop dans ce dossier deviennent aussi des pods.</p>
+<pre><code>crictl ps -a | grep kube-apiserver</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Problème</span>Scheduler ou controller-manager en panne</h3>
+<p>Si tous les nouveaux pods restent Pending sans aucun événement de scheduling, le scheduler est en panne. Si vous changez les réplicas d’un Deployment et que rien ne se passe, soupçonnez le controller-manager.</p>
+<p>Tous deux sont aussi des static pods. Regardez kubectl get pods -n kube-system et leurs logs, et corrigez le manifeste.</p>
+<p class="nt key"><b>Idée clé :</b> Pending sans événement FailedScheduling = personne n’a essayé de le placer. Cela désigne le scheduler, pas les nœuds.</p></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : quel symptôme, où regarder</h3>
+<p>Mémorisez le tableau. À l’examen, il résout la plupart des tâches de dépannage.</p>
+
+<table><thead><tr><th>Symptôme</th><th>Première commande</th></tr></thead><tbody><tr><td>ImagePullBackOff</td><td>describe pod (Events)</td></tr><tr><td>Pending</td><td>describe pod (FailedScheduling)</td></tr><tr><td>CrashLoopBackOff</td><td>logs --previous</td></tr><tr><td>Service muet</td><td>get endpointslices, --show-labels</td></tr><tr><td>Nœud NotReady</td><td>systemctl status kubelet</td></tr><tr><td>kubectl refused</td><td>crictl ps -a, manifests</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#trouble-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/kubeadm/" rel="prev">Leçon précédente : Installer et maintenir le cluster avec kubeadm</a><a href="../../../fr/lecon/extend/" rel="next">Leçon suivante : Extensions : CRI, CNI, CSI, CRD et Operators</a></nav>
+</main>
+</body>
+</html>

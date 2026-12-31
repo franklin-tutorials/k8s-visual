@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durcissement du système : hôte, ports, AppArmor et seccomp — Kubernetes Visual</title>
+<meta name="description" content="Un nœud n’est qu’une machine Linux de plus. Moins de paquets, moins de ports et moins de privilèges, plus des profils du noyau qui limitent ce qu’un conteneur peut faire. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sistema/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sistema/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Durcissement du système : hôte, ports, AppArmor et seccomp">
+<meta property="og:description" content="Un nœud n’est qu’une machine Linux de plus. Moins de paquets, moins de ports et moins de privilèges, plus des profils du noyau qui limitent ce qu’un conteneur peut faire.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Durcissement du système : hôte, ports, AppArmor et seccomp">
+<meta name="twitter:description" content="Un nœud n’est qu’une machine Linux de plus. Moins de paquets, moins de ports et moins de privilèges, plus des profils du noyau qui limitent ce qu’un conteneur peut faire.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Durcissement du système : hôte, ports, AppArmor et seccomp","description":"Un nœud n’est qu’une machine Linux de plus. Moins de paquets, moins de ports et moins de privilèges, plus des profils du noyau qui limitent ce qu’un conteneur peut faire.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT13M","educationalLevel":"Avancé","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Sécurité avancée (CKS) · <a href="../../../licao/sistema/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/sistema/" hreflang="en" lang="en">English</a></p>
+<h1>Durcissement du système : hôte, ports, AppArmor et seccomp</h1>
+<p class="lede">Un nœud n’est qu’une machine Linux de plus. Moins de paquets, moins de ports et moins de privilèges, plus des profils du noyau qui limitent ce qu’un conteneur peut faire.</p>
+<p class="chips"><span>13 min</span><span>Avancé</span><span>10 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#sistema-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Réduire les paquets, services et ports du nœud</li><li>Connaître les ports utilisés par Kubernetes</li><li>Fermer le reste avec un pare-feu</li><li>Appliquer une identité au moindre privilège</li><li>Utiliser AppArmor et seccomp dans les pods</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Ce qui tourne sur le nœud</h3>
+<p>En plus du kubelet et de containerd, node-1 fait tourner sshd, un apache2 oublié après un test et cups (l’impression). Chaque service, c’est un port ouvert et un programme de plus qui peut avoir des failles.</p>
+<p>ss -tlnp liste les ports TCP en écoute et le processus derrière chacun.</p>
+
+<pre><code>ss -tlnp</code></pre></section>
+<section class="st"><h3><span>Étape 2 · Solution</span>Retirer ce qui ne sert pas</h3>
+<p>systemctl disable --now arrête le service et le retire du démarrage. Si le paquet n’est pas utilisé, supprimez-le avec apt remove (ou le gestionnaire de paquets de votre distribution).</p>
+<p>Faites de même avec les utilisateurs, compilateurs et outils qui n’aideraient qu’un attaquant.</p>
+
+<pre><code>systemctl disable --now apache2 cups</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>Les ports que Kubernetes utilise</h3>
+<p>Sur le plan de contrôle : 6443 (API server), 2379-2380 (etcd), 10250 (kubelet), 10259 (scheduler) et 10257 (controller-manager). Sur les workers : 10250 (kubelet) et la plage NodePort, 30000-32767.</p>
+<p>Votre CNI peut avoir besoin d’autres ports ; consultez sa documentation.</p>
+
+<table><thead><tr><th>Port</th><th>Composant</th></tr></thead><tbody><tr><td>6443</td><td>API server</td></tr><tr><td>2379-2380</td><td>etcd</td></tr><tr><td>10250</td><td>kubelet</td></tr><tr><td>10259</td><td>kube-scheduler</td></tr><tr><td>10257</td><td>kube-controller-manager</td></tr><tr><td>30000-32767</td><td>NodePort</td></tr></tbody></table></section>
+<section class="st"><h3><span>Étape 4 · Solution</span>Fermer le reste avec un pare-feu</h3>
+<p>Avec ufw : ufw default deny incoming, puis ufw allow 6443/tcp (et les autres ports dont le nœud a besoin). Dans le cloud, faites la même chose dans le security group.</p>
+<p>etcd ne doit être joignable que par l’API server (et les autres membres etcd), jamais de l’extérieur.</p>
+<p class="nt warn"><b>Attention :</b> Avant ufw enable, autorisez le port 22 si vous êtes connecté en SSH, sinon vous perdez l’accès.</p>
+<pre><code>ufw default deny incoming</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Identité et accès au moindre privilège</h3>
+<p>Sur le nœud : seulement les utilisateurs nécessaires, SSH par clé uniquement, et sudo réservé aux administrateurs. id ana affiche les groupes d’un utilisateur.</p>
+<p>Dans le cloud : le rôle IAM de la machine ne doit avoir que les permissions utilisées par le kubelet et les agents. Dans le cluster, même principe avec le RBAC.</p>
+<p class="nt key"><b>Idée clé :</b> Un attaquant qui atteint le nœud hérite de tout ce que le nœud peut faire, y compris dans le compte cloud.</p>
+<pre><code>id ana</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>AppArmor : limiter les accès d’un processus</h3>
+<p>AppArmor est un module de sécurité du noyau. Un profil dit quels fichiers, quelles capabilities et quels accès réseau un programme peut utiliser.</p>
+<p>Le profil est chargé sur le nœud (apparmor_parser -q fichier), et aa-status liste ceux qui le sont. Kubernetes ne charge pas les profils : cela se fait sur chaque nœud.</p>
+
+<pre><code>aa-status</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Appliquer le profil au pod</h3>
+<p>Dans le securityContext du pod ou du conteneur : appArmorProfile avec type: Localhost et localhostProfile: k8s-deny-write. Il existe aussi les types RuntimeDefault et Unconfined.</p>
+<p>Avec un profil qui interdit l’écriture, kubectl exec web -- touch /tmp/x échoue avec Permission denied : c’est le noyau qui a bloqué.</p>
+
+<pre><code>kubectl exec web -- touch /tmp/x</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Compromis</span>Compromis : le profil doit être sur chaque nœud</h3>
+<p>Le pod web-2 est arrivé sur worker-2, où le profil n’a pas été chargé. Le kubelet refuse de démarrer le pod, et kubectl describe montre l’erreur AppArmor.</p>
+<p>Chargez le profil sur tous les nœuds qui peuvent recevoir le pod, ou fixez le pod aux bons nœuds avec nodeSelector ou l’affinité.</p>
+<p class="nt warn"><b>Attention :</b> Un profil chargé à la main disparaît au redémarrage si son fichier n’est pas dans /etc/apparmor.d.</p>
+<pre><code>kubectl describe pod web-2</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>seccomp : filtrer les appels au noyau</h3>
+<p>seccomp limite les appels système (syscalls) qu’un conteneur peut faire. seccompProfile avec type: RuntimeDefault utilise le profil par défaut du container runtime, qui bloque les appels dangereux et rares.</p>
+<p>Pour un profil sur mesure, utilisez type: Localhost avec localhostProfile pointant vers un fichier sous /var/lib/kubelet/seccomp sur le nœud.</p>
+<p class="nt good"><b>Bon à savoir :</b> Le Pod Security Standard restricted exige RuntimeDefault ou un profil Localhost. RuntimeDefault est le choix sûr pour presque toutes les apps.</p></section>
+<section class="st"><h3><span>Étape 10 · Résumé</span>Résumé : un nœud avec moins de surface</h3>
+<p>Retirez du nœud ce qui ne sert pas, fermez les ports restants et limitez chaque conteneur avec AppArmor et seccomp.</p>
+
+<table><thead><tr><th>Couche</th><th>Outil</th></tr></thead><tbody><tr><td>Paquets et services</td><td>systemctl, apt</td></tr><tr><td>Ports</td><td>ss -tlnp, ufw, security group</td></tr><tr><td>Identité</td><td>utilisateurs, sudo, IAM, RBAC</td></tr><tr><td>Fichiers et capabilities</td><td>AppArmor</td></tr><tr><td>Syscalls</td><td>seccomp</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#sistema-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/hardening/" rel="prev">Leçon précédente : Sécurité du cluster : CIS, API, jetons, métadonnées et TLS</a><a href="../../../fr/lecon/isolamento/" rel="next">Leçon suivante : Isolation et chiffrement : Secrets, sandbox et mTLS</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contrôles de santé : readiness, liveness et startup — Kubernetes Visual</title>
+<meta name="description" content="Comment Kubernetes découvre si une app est prête, vivante ou simplement lente à démarrer. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/probes/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/probes/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Contrôles de santé : readiness, liveness et startup">
+<meta property="og:description" content="Comment Kubernetes découvre si une app est prête, vivante ou simplement lente à démarrer.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contrôles de santé : readiness, liveness et startup">
+<meta name="twitter:description" content="Comment Kubernetes découvre si une app est prête, vivante ou simplement lente à démarrer.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Contrôles de santé : readiness, liveness et startup","description":"Comment Kubernetes découvre si une app est prête, vivante ou simplement lente à démarrer.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT11M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Exploitation · <a href="../../../licao/probes/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/probes/" hreflang="en" lang="en">English</a></p>
+<h1>Contrôles de santé : readiness, liveness et startup</h1>
+<p class="lede">Comment Kubernetes découvre si une app est prête, vivante ou simplement lente à démarrer.</p>
+<p class="chips"><span>11 min</span><span>Intermédiaire</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#probes-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Distinguer « tourne » de « en bonne santé »</li><li>Utiliser la readiness pour contrôler le trafic</li><li>Utiliser la liveness pour redémarrer ce qui s’est figé</li><li>Protéger les apps lentes avec une startup probe</li><li>Éviter la sonde qui fait tout tomber</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Tourner ne veut pas dire aller bien</h3>
+<p>Deux pods d’API servent la boutique. Pour Kubernetes, un conteneur « va bien » tant que son processus tourne.</p>
+<p>Mais un processus peut tourner sans pouvoir servir : encore en chargement, sans connexion à la base, ou figé. Tout seul, le cluster ne peut pas le savoir.</p>
+<p class="nt key"><b>Idée clé :</b> Kubernetes ne sait que ce que vous lui apprenez. Les probes (sondes) sont les questions que vous apprenez au kubelet à poser.</p></section>
+<section class="st"><h3><span>Étape 2 · Problème</span>Le trafic arrive trop tôt</h3>
+<p>Un nouveau pod vient de démarrer. Il lui faut environ 20 secondes pour lire ses réglages et ouvrir la connexion à la base.</p>
+<p>Mais dès que le conteneur est lancé, le Service commence à lui envoyer des clients. Ceux qui tombent sur ce pod pendant ces 20 secondes reçoivent une erreur.</p>
+<p class="nt warn"><b>Attention :</b> Sans readiness probe, « conteneur lancé » compte déjà comme « prêt à servir ».</p></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>Probe : une question posée encore et encore</h3>
+<p>Une probe est un contrôle que le kubelet effectue sur chaque conteneur, à intervalle régulier (toutes les 10 secondes par défaut).</p>
+<p>Il en existe quatre sortes : un appel HTTP (comme GET /healthz, qui doit répondre avec un code entre 200 et 399), une connexion TCP à un port, une commande exécutée dans le conteneur, ou un appel gRPC.</p>
+<p class="nt good"><b>Bon à savoir :</b> Les réglages les plus utilisés : initialDelaySeconds (attente avant le premier contrôle), periodSeconds (intervalle), timeoutSeconds (attente maximale de la réponse) et failureThreshold (nombre d’échecs de suite avant de conclure à un échec, 3 par défaut).</p></section>
+<section class="st"><h3><span>Étape 4 · Solution</span>Readiness : « peux-tu recevoir des clients ? »</h3>
+<p>La readiness probe répond à une seule question : ce pod peut-il déjà recevoir du trafic ?</p>
+<p>Tant que la réponse est non, le pod reste hors des endpoints du Service. Il continue de tourner ; il ne reçoit simplement aucun client. Rien n’est redémarré.</p>
+<p class="nt key"><b>Idée clé :</b> La readiness contrôle le trafic, pas la vie du pod. Échec : hors du Service. Succès : dans le Service.</p></section>
+<section class="st"><h3><span>Étape 5 · Solution</span>Sonde réussie, il entre dans le Service</h3>
+<p>Après 20 secondes, le /healthz du nouveau pod répond 200. Le kubelet marque le pod Ready, et le Service commence à lui envoyer des clients.</p>
+<p>La readiness continue ensuite. Si le pod perd la base en pleine journée, il quitte de nouveau la liste jusqu’à ce qu’il se rétablisse, comme dans la leçon sur les Services.</p>
+</section>
+<section class="st"><h3><span>Étape 6 · Problème</span>Un pod figé pour de bon</h3>
+<p>Un bug a mis un pod en interblocage (deadlock) : deux parties du programme s’attendent mutuellement, pour toujours. Le processus est vivant, mais ne répond plus jamais à rien.</p>
+<p>La readiness retire le pod du Service, ce qui protège les clients. Mais il reste là, inutile, à occuper de la mémoire et une place de réplica, et ne revient jamais tout seul.</p>
+<p class="nt warn"><b>Attention :</b> La readiness ne redémarre rien. Un pod figé qui n’a que la readiness reste hors service pour toujours.</p></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Liveness : « tu es encore vivant ? »</h3>
+<p>La liveness probe pose une autre question : ce conteneur fonctionne-t-il encore ? Si elle échoue 3 fois de suite, le kubelet tue le conteneur et le relance, dans le même pod.</p>
+<p>Quelques secondes plus tard, le pod redémarré réussit la readiness et revient dans le Service. La colonne RESTARTS de kubectl get pods montre combien de fois c’est arrivé.</p>
+<p class="nt key"><b>Idée clé :</b> La liveness redémarre le conteneur. Utilisez-la pour les états dont l’app ne sort pas toute seule, comme un interblocage.</p>
+<pre><code>kubectl get pods -w</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Problème</span>L’app lente qui n’arrive jamais à démarrer</h3>
+<p>Un service de rapports en Java met 90 secondes à démarrer. Sa liveness commence à vérifier à 10 secondes, échoue 3 fois, et le kubelet redémarre le conteneur avant la fin du chargement.</p>
+<p>Et cela recommence sans fin. Le pod se retrouve en CrashLoopBackOff : Kubernetes attend de plus en plus longtemps entre deux tentatives (10 s, 20 s, 40 s… jusqu’à 5 minutes).</p>
+<p class="nt warn"><b>Attention :</b> CrashLoopBackOff est un symptôme, pas une cause. kubectl describe pod et kubectl logs --previous montrent ce qui s’est passé avant chaque redémarrage.</p>
+<pre><code>kubectl describe pod relatorios</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Solution</span>Startup probe : de la patience au départ</h3>
+<p>La startup probe règle ce problème. Tant qu’elle n’a pas réussi, liveness et readiness sont désactivées.</p>
+<p>Avec failureThreshold: 30 et periodSeconds: 10, l’app a jusqu’à 300 secondes pour démarrer. Dès que la startup réussit, elle s’efface et les deux autres prennent le relais.</p>
+<p class="nt good"><b>Bon à savoir :</b> Vous gardez ainsi une liveness rapide et stricte au quotidien, sans tuer l’app pendant qu’elle démarre.</p></section>
+<section class="st"><h3><span>Étape 10 · Compromis</span>Compromis : la sonde qui fait tout tomber</h3>
+<p>Quelqu’un a fait vérifier aussi la base de données par la liveness de l’API. Cela semble prudent, mais la base est tombée une minute et toutes les livenesses ont échoué en même temps.</p>
+<p>Résultat : le kubelet a redémarré tous les pods d’API ensemble. Quand la base est revenue, toute l’API démarrait encore, et la boutique est restée en panne plus longtemps que la base elle-même.</p>
+<p class="nt warn"><b>Attention :</b> La liveness ne doit vérifier que le processus lui-même. Les dépendances externes (base, autres API) vont dans la readiness, ou nulle part.</p></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : trois questions, trois réactions</h3>
+<p>Utilisez les trois ensemble : startup pour les apps lentes, readiness toujours, liveness avec prudence.</p>
+<p class="nt good"><b>Bon à savoir :</b> Les probes tombent souvent à l’examen : sachez écrire httpGet, tcpSocket et exec par cœur, et utilisez kubectl explain pod.spec.containers.livenessProbe quand vous oubliez un champ.</p>
+<table><thead><tr><th>Probe</th><th>Question</th><th>En cas d’échec…</th></tr></thead><tbody><tr><td>startup</td><td>Démarrage terminé ?</td><td>Redémarre ; bloque les autres</td></tr><tr><td>readiness</td><td>Peut-il recevoir des clients ?</td><td>Sort du Service</td></tr><tr><td>liveness</td><td>Encore vivant ?</td><td>Redémarre le conteneur</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#probes-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/rollout/" rel="prev">Leçon précédente : Mettre à jour sans coupure</a><a href="../../../fr/lecon/nodefail/" rel="next">Leçon suivante : Quand un nœud tombe</a></nav>
+</main>
+</body>
+</html>

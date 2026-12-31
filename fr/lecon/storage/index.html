@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stockage : volumes, PV, PVC et StorageClass — Kubernetes Visual</title>
+<meta name="description" content="Les conteneurs oublient tout quand ils redémarrent. Comment garder des données qui survivent aux pods, aux redémarrages et aux changements de machine. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/storage/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/storage/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Stockage : volumes, PV, PVC et StorageClass">
+<meta property="og:description" content="Les conteneurs oublient tout quand ils redémarrent. Comment garder des données qui survivent aux pods, aux redémarrages et aux changements de machine.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stockage : volumes, PV, PVC et StorageClass">
+<meta name="twitter:description" content="Les conteneurs oublient tout quand ils redémarrent. Comment garder des données qui survivent aux pods, aux redémarrages et aux changements de machine.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Stockage : volumes, PV, PVC et StorageClass","description":"Les conteneurs oublient tout quand ils redémarrent. Comment garder des données qui survivent aux pods, aux redémarrages et aux changements de machine.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT13M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Faire tourner des apps · <a href="../../../licao/storage/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/storage/" hreflang="en" lang="en">English</a></p>
+<h1>Stockage : volumes, PV, PVC et StorageClass</h1>
+<p class="lede">Les conteneurs oublient tout quand ils redémarrent. Comment garder des données qui survivent aux pods, aux redémarrages et aux changements de machine.</p>
+<p class="chips"><span>13 min</span><span>Intermédiaire</span><span>12 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#storage-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre pourquoi le disque du conteneur est temporaire</li><li>Découvrir emptyDir et hostPath</li><li>Distinguer PersistentVolume et PersistentVolumeClaim</li><li>Connaître les modes d’accès</li><li>Utiliser une StorageClass pour créer des disques automatiquement</li><li>Faire attention à la politique de récupération</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Problème</span>La base de données a tout perdu</h3>
+<p>Le pod de la base gardait ses données dans son propre conteneur. Le pod est mort, un nouveau est né, et la base a redémarré vide.</p>
+<p>Le système de fichiers d’un conteneur ne dure que le temps du conteneur. C’est comme écrire sur un tableau blanc effacé à chaque redémarrage.</p>
+<p class="nt warn"><b>Attention :</b> Ne gardez jamais de données importantes sur le disque du conteneur. Il est jetable, tout comme le pod.</p></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>emptyDir et hostPath : les volumes simples</h3>
+<p>Un volume emptyDir naît vide avec le pod et dure autant que lui. Il sert de cache, ou à partager des fichiers entre deux conteneurs du même pod. Il survit au redémarrage d’un conteneur, mais pas à la mort du pod.</p>
+<p>Un volume hostPath utilise un dossier du nœud lui-même, comme /data. Les données restent sur la machine même si le pod meurt.</p>
+<p class="nt good"><b>Bon à savoir :</b> emptyDir peut même vivre en mémoire (medium: Memory), pratique pour des fichiers temporaires rapides.</p></section>
+<section class="st"><h3><span>Étape 3 · Problème</span>Le problème de hostPath</h3>
+<p>Le pod de la base a été recréé sur node-2. Les données sont toujours dans le dossier /data de node-1, et le nouveau pod démarre encore vide.</p>
+<p>De plus, accéder aux dossiers du nœud est un risque de sécurité. hostPath est réservé aux cas système (agents de logs, par exemple), pas aux données d’application.</p>
+<p class="nt warn"><b>Attention :</b> Les données d’une application ont besoin d’un disque qui suit le pod partout.</p></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>PersistentVolume : un disque pour le cluster</h3>
+<p>Un PersistentVolume (PV) représente un vrai espace de stockage : un disque cloud, un dossier NFS, un volume d’une baie. Il existe par lui-même, en dehors de tout pod.</p>
+<p>Un PV n’appartient à aucun namespace. Il a une taille (comme 10Gi), des modes d’accès et une politique de récupération.</p>
+<p class="nt key"><b>Idée clé :</b> Le PV est le côté de l’admin du cluster : « ce disque existe et il est disponible ».</p>
+<pre><code>kubectl get pv</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>PersistentVolumeClaim : la demande de l’app</h3>
+<p>L’app ne choisit pas un disque précis. Elle fait une demande, le PersistentVolumeClaim (PVC) : « je veux 5Gi, pour un nœud à la fois ».</p>
+<p>Kubernetes cherche un PV libre qui répond à la demande et lie les deux. Dès lors, tous deux ont l’état Bound : ce PV appartient uniquement à ce PVC.</p>
+<p class="nt good"><b>Bon à savoir :</b> Le PVC vit dans un namespace, avec l’app. Le PV vit dans le cluster. Cette séparation permet à l’équipe de l’app de demander du disque sans connaître l’infrastructure.</p>
+<pre><code>kubectl get pvc</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Solution</span>Le pod utilise le PVC</h3>
+<p>Dans le pod, le volume pointe vers le PVC : persistentVolumeClaim.claimName: dados, monté dans /var/lib/postgresql/data.</p>
+<p>Si le pod meurt et qu’un autre naît, même sur un autre nœud, il monte le même PVC et y retrouve les données.</p>
+<p class="nt key"><b>Idée clé :</b> Pod → PVC → PV → disque réel. Le pod ne connaît que le PVC.</p></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Les modes d’accès</h3>
+<p>Un disque cloud ordinaire ne peut être monté que par un nœud à la fois : ReadWriteOnce (RWO). Si un second pod, sur un autre nœud, veut l’utiliser, il attend.</p>
+<p>Pour plusieurs nœuds en même temps, il faut un stockage réseau qui le permet, comme NFS, avec ReadWriteMany (RWX).</p>
+
+<table><thead><tr><th>Mode</th><th>Sigle</th><th>Qui monte</th></tr></thead><tbody><tr><td>ReadWriteOnce</td><td>RWO</td><td>1 nœud, lecture et écriture</td></tr><tr><td>ReadOnlyMany</td><td>ROX</td><td>Plusieurs nœuds, lecture seule</td></tr><tr><td>ReadWriteMany</td><td>RWX</td><td>Plusieurs nœuds, lecture et écriture</td></tr><tr><td>ReadWriteOncePod</td><td>RWOP</td><td>1 seul pod</td></tr></tbody></table></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>StorageClass : des disques à la demande</h3>
+<p>Créer les PV à la main ne tient pas à grande échelle. Une StorageClass décrit un type de disque (par exemple, SSD cloud) et quel provisionneur, en général un driver CSI, sait le créer.</p>
+<p>Quand un PVC demande storageClassName: rapido, le provisionneur crée le disque et le PV automatiquement. C’est le provisionnement dynamique.</p>
+<p class="nt good"><b>Bon à savoir :</b> Une StorageClass peut être celle par défaut du cluster. Les PVC sans storageClassName l’utilisent.</p>
+<pre><code>kubectl get storageclass</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>WaitForFirstConsumer : créer le disque au bon endroit</h3>
+<p>Les disques cloud vivent dans une zone. Si le disque naît en zone A et que le pod va en zone B, le pod ne peut pas le monter.</p>
+<p>Avec volumeBindingMode: WaitForFirstConsumer, le PVC reste Pending jusqu’à ce qu’un pod l’utilise. Le scheduler choisit alors d’abord le nœud, et le disque est créé dans la zone de ce nœud.</p>
+<p class="nt warn"><b>Attention :</b> Un PVC Pending avec ce réglage est normal tant qu’aucun pod ne l’utilise. Ne le prenez pas pour une erreur.</p></section>
+<section class="st"><h3><span>Étape 10 · Compromis</span>Compromis : PVC supprimé, données supprimées ?</h3>
+<p>C’est la politique de récupération (reclaim policy) du PV qui décide. Avec Delete, la valeur par défaut du provisionnement dynamique, supprimer le PVC supprime le PV et le disque réel. Les données sont perdues.</p>
+<p>Avec Retain, le PV passe à l’état Released et le disque reste. Un admin récupère les données ou nettoie à la main avant de le réutiliser.</p>
+<p class="nt warn"><b>Attention :</b> Pour des données importantes, utilisez Retain dans la StorageClass, ou modifiez le PV existant avec kubectl patch avant tout nettoyage.</p>
+<pre><code>kubectl patch pv pv-dados -p '{&quot;spec&quot;:{&quot;persistentVolumeReclaimPolicy&quot;:&quot;Retain&quot;}}'</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Concept</span>Agrandir un volume</h3>
+<p>La base a grossi. Si la StorageClass a allowVolumeExpansion: true, il suffit de modifier le PVC et de passer de 10Gi à 20Gi.</p>
+<p>Le driver agrandit le disque. Le réduire est impossible : il ne peut que grandir.</p>
+
+<pre><code>kubectl edit pvc dados</code></pre></section>
+<section class="st"><h3><span>Étape 12 · Résumé</span>Résumé : le chemin des données</h3>
+<p>Le pod s’adresse au PVC, le PVC est lié à un PV, et le PV pointe vers le disque réel, créé à la main ou par une StorageClass.</p>
+
+<table><thead><tr><th>Pièce</th><th>Qui la crée</th><th>Portée</th></tr></thead><tbody><tr><td>PV</td><td>Admin ou provisionneur</td><td>Cluster</td></tr><tr><td>PVC</td><td>Équipe de l’app</td><td>Namespace</td></tr><tr><td>StorageClass</td><td>Admin</td><td>Cluster</td></tr><tr><td>emptyDir</td><td>Avec le pod</td><td>Pod</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#storage-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/config/" rel="prev">Leçon précédente : ConfigMaps, Secrets et SecurityContext</a><a href="../../../fr/lecon/service/" rel="next">Leçon suivante : Service et Ingress</a></nav>
+</main>
+</body>
+</html>

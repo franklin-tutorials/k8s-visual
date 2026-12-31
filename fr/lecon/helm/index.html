@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helm et Kustomize — Kubernetes Visual</title>
+<meta name="description" content="Installer et réutiliser des applications entières sans copier du YAML pour chaque environnement. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/helm/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/helm/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Helm et Kustomize">
+<meta property="og:description" content="Installer et réutiliser des applications entières sans copier du YAML pour chaque environnement.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Helm et Kustomize">
+<meta name="twitter:description" content="Installer et réutiliser des applications entières sans copier du YAML pour chaque environnement.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Helm et Kustomize","description":"Installer et réutiliser des applications entières sans copier du YAML pour chaque environnement.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT13M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Exploitation · <a href="../../../licao/helm/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/helm/" hreflang="en" lang="en">English</a></p>
+<h1>Helm et Kustomize</h1>
+<p class="lede">Installer et réutiliser des applications entières sans copier du YAML pour chaque environnement.</p>
+<p class="chips"><span>13 min</span><span>Intermédiaire</span><span>10 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#helm-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre le problème du YAML copié</li><li>Installer un chart avec Helm</li><li>Personnaliser avec des values</li><li>Mettre à jour et revenir en arrière avec Helm</li><li>Construire une base et des overlays avec Kustomize</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Problème</span>Un YAML par environnement</h3>
+<p>La boutique a un environnement de dev, de staging et de production. L’équipe garde trois copies des manifestes et change à la main le nombre de réplicas, l’image et le domaine.</p>
+<p>Une correction faite en production et oubliée en dev n’est qu’une question de temps. Et installer un produit tout fait, comme un NGINX complet, demanderait d’écrire des dizaines de fichiers.</p>
+<p class="nt warn"><b>Attention :</b> Le YAML copié est une dette : chaque changement doit être répété partout.</p></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>Helm : le gestionnaire de paquets</h3>
+<p>Helm emballe une application dans un chart : des modèles YAML (templates/) avec des variables, et un fichier values.yaml avec les valeurs par défaut.</p>
+<p>Les charts vivent dans des dépôts, comme les paquets d’un système d’exploitation. helm repo add enregistre un dépôt et helm search repo y cherche des charts.</p>
+<p class="nt key"><b>Idée clé :</b> Le chart est la recette ; une release est chaque installation de cette recette dans le cluster, avec son propre nom.</p></section>
+<section class="st"><h3><span>Étape 3 · Solution</span>helm install</h3>
+<p>helm install loja bitnami/nginx -n loja installe le chart avec le nom de release « loja ». Helm génère le YAML, l’applique au cluster et enregistre la révision 1.</p>
+<p>helm list -A affiche toutes les releases de tous les namespaces, avec la version du chart et l’état.</p>
+
+<pre><code>helm install loja bitnami/nginx -n loja --create-namespace</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Personnaliser avec des values</h3>
+<p>Vous changez les valeurs par défaut sans toucher au chart : --set replicaCount=3 en ligne de commande, ou -f values-prod.yaml avec plusieurs valeurs.</p>
+<p>helm show values bitnami/nginx liste toutes les valeurs que le chart accepte.</p>
+<p class="nt good"><b>Bon à savoir :</b> Un fichier de values par environnement remplace les trois copies de YAML : le chart reste le même.</p>
+<pre><code>helm upgrade loja bitnami/nginx --set replicaCount=3 -f values-prod.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>helm upgrade et rollback</h3>
+<p>helm upgrade applique de nouvelles values ou une nouvelle version du chart et crée une nouvelle révision. helm history les affiche toutes.</p>
+<p>Ça a mal tourné ? helm rollback loja 1 revient à la révision 1. Helm réapplique ce que contenait cette révision.</p>
+
+<pre><code>helm history loja &amp;&amp; helm rollback loja 1</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Regarder avant d’appliquer</h3>
+<p>helm template génère le YAML sans rien installer. Idéal pour relire ou enregistrer dans un fichier.</p>
+<p>helm uninstall loja retire tout ce que la release a créé. --dry-run montre ce que ferait install ou upgrade.</p>
+
+<pre><code>helm template loja bitnami/nginx &gt; out.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Kustomize : base et overlays</h3>
+<p>Kustomize prend un autre chemin : pas de modèles. Vous écrivez du YAML normal dans un dossier base/ et créez des overlays/ pour chaque environnement, en ne décrivant que les différences.</p>
+<p>Il est déjà intégré à kubectl : rien à installer.</p>
+<p class="nt key"><b>Idée clé :</b> Helm utilise des variables dans des modèles. Kustomize applique des ajustements par-dessus du YAML ordinaire.</p></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>Le fichier kustomization.yaml</h3>
+<p>Chaque dossier a un kustomization.yaml. Dans la base, il liste les fichiers (resources). Dans l’overlay, il pointe vers la base et ajoute des ajustements.</p>
+<p>Ajustements courants : namePrefix (prod-), namespace, images (changer le tag), replicas et patches (des morceaux de YAML qui remplacent des champs).</p>
+</section>
+<section class="st"><h3><span>Étape 9 · Solution</span>kubectl apply -k</h3>
+<p>kubectl apply -k overlays/prod fusionne la base avec les ajustements de l’overlay et applique le tout au cluster. kubectl kustomize overlays/prod affiche seulement le résultat.</p>
+<p>Les pods de production reçoivent le préfixe prod-, ainsi que l’image et le nombre de réplicas définis dans l’overlay.</p>
+
+<pre><code>kubectl apply -k overlays/prod</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Résumé</span>Résumé : Helm ou Kustomize ?</h3>
+<p>Helm pour installer des logiciels tiers et des paquets avec beaucoup d’options. Kustomize pour décliner vos propres manifestes par environnement.</p>
+
+<table><thead><tr><th></th><th>Helm</th><th>Kustomize</th></tr></thead><tbody><tr><td>Approche</td><td>Modèles + values</td><td>Base + patches</td></tr><tr><td>Installer</td><td>helm install</td><td>kubectl apply -k</td></tr><tr><td>Historique</td><td>Révisions et rollback</td><td>Celui de votre Git</td></tr><tr><td>Intégré à kubectl</td><td>Non</td><td>Oui</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#helm-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/nodefail/" rel="prev">Leçon précédente : Quand un nœud tombe</a><a href="../../../fr/lecon/observ/" rel="next">Leçon suivante : Observabilité et débogage</a></nav>
+</main>
+</body>
+</html>

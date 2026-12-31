@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workloads : DaemonSet, StatefulSet, Job et plus — Kubernetes Visual</title>
+<meta name="description" content="Toutes les apps ne sont pas des Deployments. Agents, bases de données, tâches qui se terminent et stratégies de livraison. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/workloads/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/workloads/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Workloads : DaemonSet, StatefulSet, Job et plus">
+<meta property="og:description" content="Toutes les apps ne sont pas des Deployments. Agents, bases de données, tâches qui se terminent et stratégies de livraison.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workloads : DaemonSet, StatefulSet, Job et plus">
+<meta name="twitter:description" content="Toutes les apps ne sont pas des Deployments. Agents, bases de données, tâches qui se terminent et stratégies de livraison.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Workloads : DaemonSet, StatefulSet, Job et plus","description":"Toutes les apps ne sont pas des Deployments. Agents, bases de données, tâches qui se terminent et stratégies de livraison.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT14M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Faire tourner des apps · <a href="../../../licao/workloads/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/workloads/" hreflang="en" lang="en">English</a></p>
+<h1>Workloads : DaemonSet, StatefulSet, Job et plus</h1>
+<p class="lede">Toutes les apps ne sont pas des Deployments. Agents, bases de données, tâches qui se terminent et stratégies de livraison.</p>
+<p class="chips"><span>14 min</span><span>Intermédiaire</span><span>12 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#workloads-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Choisir le bon workload pour chaque cas</li><li>Utiliser un DaemonSet pour un pod par nœud</li><li>Comprendre le StatefulSet : nom fixe, ordre et disque</li><li>Lancer des tâches avec Job et CronJob</li><li>Utiliser init containers et sidecars</li><li>Faire du blue/green et du canary avec les bases de Kubernetes</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Deployment : pour les apps sans état</h3>
+<p>Un Deployment est parfait pour les apps sans état, comme l’API de la boutique : les réplicas sont identiques et interchangeables.</p>
+<p>Mais certains cas ne rentrent pas : un agent qui doit tourner sur chaque machine, une base où chaque réplica est différent, une tâche qui doit se terminer.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Concept</span>DaemonSet : un pod sur chaque nœud</h3>
+<p>Un DaemonSet garantit exactement un pod sur chaque nœud (ou sur chaque nœud correspondant à un selector). Quand un nouveau nœud arrive, il reçoit son pod aussitôt.</p>
+<p>C’est l’outil idéal pour les agents de logs (Fluent Bit), la supervision (node-exporter) et le réseau (le CNI lui-même et kube-proxy).</p>
+<p class="nt good"><b>Bon à savoir :</b> Un DaemonSet n’a pas de nombre de réplicas : c’est le nombre de nœuds qui décide combien de pods existent.</p>
+<pre><code>kubectl get ds -A</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>StatefulSet : chaque réplica est unique</h3>
+<p>Dans une base de données, chaque réplica a besoin d’une identité fixe. Un StatefulSet crée des pods aux noms stables (db-0, db-1, db-2) et, avec volumeClaimTemplates, un PVC propre à chacun.</p>
+<p>Si db-1 meurt, un nouveau db-1 naît et monte le même disque data-db-1. Un Service headless donne à chaque réplica l’adresse db-1.db.</p>
+<p class="nt key"><b>Idée clé :</b> Deployment : réplicas interchangeables. StatefulSet : réplicas avec leur nom, leur ordre et leur disque.</p></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Un StatefulSet démarre dans l’ordre</h3>
+<p>Par défaut, le StatefulSet démarre db-0, attend qu’il soit prêt, puis db-1, et seulement ensuite db-2. Pour arrêter ou réduire, il fait l’inverse.</p>
+<p>La base peut ainsi désigner son primaire avant l’arrivée des réplicas.</p>
+</section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Job : une tâche qui se termine</h3>
+<p>Un Job fait tourner des pods jusqu’à ce que la tâche soit finie, puis s’arrête. completions dit combien de fois elle doit réussir ; parallelism, combien tournent en même temps.</p>
+<p>Les pods d’un Job utilisent restartPolicy Never ou OnFailure. Une fois finis, ils restent Completed pour que vous puissiez lire les logs.</p>
+
+<pre><code>kubectl create job relatorio --image=busybox -- sh -c &quot;echo ok&quot;</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Problème</span>Quand le Job échoue</h3>
+<p>Si les pods échouent, le Job réessaie en attendant de plus en plus longtemps. Après backoffLimit tentatives (6 par défaut), il abandonne et le Job est marqué Failed.</p>
+<p>activeDeadlineSeconds limite la durée totale, et ttlSecondsAfterFinished supprime le Job tout seul après un certain temps.</p>
+<p class="nt warn"><b>Attention :</b> Avec un backoffLimit élevé et sans durée limite, un Job bogué peut créer des pods pendant longtemps.</p></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>CronJob : une tâche à heure fixe</h3>
+<p>Un CronJob crée un nouveau Job à chaque horaire prévu. Le format est celui du cron de Linux : &quot;0 3 * * *&quot; veut dire tous les jours à 3 h du matin.</p>
+<p>concurrencyPolicy dit quoi faire si l’exécution précédente n’est pas finie : autoriser (Allow), sauter (Forbid) ou remplacer (Replace).</p>
+
+<table><thead><tr><th>Expression</th><th>Quand</th></tr></thead><tbody><tr><td>*/5 * * * *</td><td>Toutes les 5 minutes</td></tr><tr><td>0 3 * * *</td><td>Tous les jours à 3 h</td></tr><tr><td>0 0 * * 0</td><td>Dimanche à minuit</td></tr></tbody></table>
+<pre><code>kubectl create cronjob backup --image=busybox --schedule=&quot;0 3 * * *&quot; -- sh -c &quot;date&quot;</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>Init containers : se préparer d’abord</h3>
+<p>Les init containers s’exécutent avant le conteneur principal, un à la fois, et doivent se terminer avec succès. L’app ne démarre qu’ensuite.</p>
+<p>Usages typiques : attendre que la base réponde, récupérer une configuration, corriger les permissions d’un volume.</p>
+<p class="nt warn"><b>Attention :</b> Pod bloqué en Init:0/1 ? L’init container n’a pas fini. Lisez son log avec kubectl logs pod -c nom-de-l-init.</p></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>Sidecars et autres modèles</h3>
+<p>Un sidecar tourne à côté de l’app dans le même pod : un proxy, un collecteur de logs. Dans sa forme native, il est déclaré dans initContainers avec restartPolicy: Always : il démarre avant l’app et continue de tourner à ses côtés.</p>
+<p>Autres modèles : adapter (traduit la sortie de l’app dans un autre format) et ambassador (un proxy local vers des services externes).</p>
+</section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Blue/green : tout basculer d’un coup</h3>
+<p>Vous faites tourner deux Deployments complets : blue (v1, en production) et green (v2, nouveau). Le Service pointe vers l’un d’eux grâce au label version.</p>
+<p>Quand green est testé, passez le selector du Service à version=v2. La bascule est instantanée, et revenir en arrière consiste à changer de nouveau le selector.</p>
+<p class="nt good"><b>Bon à savoir :</b> Cela coûte le double de pods pendant la bascule, mais le rollback prend une seconde.</p>
+<pre><code>kubectl patch svc loja -p '{&quot;spec&quot;:{&quot;selector&quot;:{&quot;version&quot;:&quot;v2&quot;}}}'</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Concept</span>Canary : tester avec quelques clients</h3>
+<p>Deux Deployments avec le même label app=loja : trois pods v1 et un pod v2. Le Service envoie du trafic aux quatre, donc environ 25 % des clients utilisent la nouvelle version.</p>
+<p>Si tout va bien, augmentez les réplicas de v2 et baissez ceux de v1 jusqu’au remplacement complet.</p>
+<p class="nt good"><b>Bon à savoir :</b> Pour des pourcentages exacts sans jongler avec les réplicas, la Gateway API permet de donner des poids aux routes.</p></section>
+<section class="st"><h3><span>Étape 12 · Résumé</span>Résumé : quel workload utiliser</h3>
+<p>Choisissez selon la nature du travail, pas par habitude.</p>
+
+<table><thead><tr><th>Workload</th><th>Pour quoi</th></tr></thead><tbody><tr><td>Deployment</td><td>Apps sans état</td></tr><tr><td>StatefulSet</td><td>Bases de données et apps avec identité</td></tr><tr><td>DaemonSet</td><td>Un agent par nœud</td></tr><tr><td>Job</td><td>Une tâche qui se termine</td></tr><tr><td>CronJob</td><td>Une tâche planifiée</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#workloads-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/pods/" rel="prev">Leçon précédente : Pods et Deployments</a><a href="../../../fr/lecon/config/" rel="next">Leçon suivante : ConfigMaps, Secrets et SecurityContext</a></nav>
+</main>
+</body>
+</html>

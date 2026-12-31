@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sécurité à l’exécution : Falco, menaces et audit — Kubernetes Visual</title>
+<meta name="description" content="Même quand tout est protégé, quelque chose peut passer. Détecter un comportement étrange, enquêter sur l’attaque, rendre les conteneurs immuables et enregistrer qui a fait quoi. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/runtime/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/runtime/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Sécurité à l’exécution : Falco, menaces et audit">
+<meta property="og:description" content="Même quand tout est protégé, quelque chose peut passer. Détecter un comportement étrange, enquêter sur l’attaque, rendre les conteneurs immuables et enregistrer qui a fait quoi.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sécurité à l’exécution : Falco, menaces et audit">
+<meta name="twitter:description" content="Même quand tout est protégé, quelque chose peut passer. Détecter un comportement étrange, enquêter sur l’attaque, rendre les conteneurs immuables et enregistrer qui a fait quoi.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sécurité à l’exécution : Falco, menaces et audit","description":"Même quand tout est protégé, quelque chose peut passer. Détecter un comportement étrange, enquêter sur l’attaque, rendre les conteneurs immuables et enregistrer qui a fait quoi.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT14M","educationalLevel":"Avancé","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Sécurité avancée (CKS) · <a href="../../../licao/runtime/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/runtime/" hreflang="en" lang="en">English</a></p>
+<h1>Sécurité à l’exécution : Falco, menaces et audit</h1>
+<p class="lede">Même quand tout est protégé, quelque chose peut passer. Détecter un comportement étrange, enquêter sur l’attaque, rendre les conteneurs immuables et enregistrer qui a fait quoi.</p>
+<p class="chips"><span>14 min</span><span>Avancé</span><span>10 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#runtime-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Détecter un comportement étrange avec Falco</li><li>Reconnaître les menaces dans chaque couche</li><li>Enquêter sur les phases d’une attaque</li><li>Rendre les conteneurs immuables</li><li>Configurer et lire les audit logs</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Quelqu’un a ouvert un shell dans le pod</h3>
+<p>Un attaquant a réussi un kubectl exec dans le pod api et ouvert un shell. De là, il peut lire le jeton du ServiceAccount, télécharger des outils et chercher d’autres cibles.</p>
+<p>Aucun pare-feu ne voit cela : ce n’est qu’un nouveau processus dans un conteneur qui tournait déjà.</p>
+
+<pre><code>kubectl exec -it api -- sh</code></pre></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>Falco : surveiller les appels au noyau</h3>
+<p>Falco tourne sur chaque nœud (en général en DaemonSet) et observe les syscalls de tous les conteneurs avec eBPF.</p>
+<p>Les règles sont en YAML : condition décrit l’événement, output le message et priority la gravité. Vos propres règles vont dans /etc/falco/falco_rules.local.yaml (ou le dossier rules.d), sans toucher aux règles par défaut.</p>
+</section>
+<section class="st"><h3><span>Étape 3 · Solution</span>L’alerte et la réponse</h3>
+<p>La règle par défaut « Terminal shell in container » se déclenche et montre le conteneur, la commande et les détails du pod. Lisez l’alerte dans les logs de Falco : journalctl -u falco, ou kubectl logs sur le pod de Falco.</p>
+<p>Avec l’ID du conteneur, crictl ps --id &lt;id&gt; et crictl inspect mènent au pod. Les tâches d’examen demandent souvent d’isoler ou de supprimer le pod et d’écrire la réponse dans un fichier.</p>
+<p class="nt warn"><b>Attention :</b> Modifier l’output d’une règle (par exemple, ajouter %k8s.pod.name) est une tâche courante. Redémarrez Falco après la modification.</p>
+<pre><code>journalctl -u falco --since &quot;10 min ago&quot;</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Les menaces dans chaque couche</h3>
+<p>Le programme demande de détecter les menaces dans l’infrastructure, les applications, les réseaux, les données, les utilisateurs et les workloads. Chacune laisse une trace différente.</p>
+
+<table><thead><tr><th>Où</th><th>Signal typique</th></tr></thead><tbody><tr><td>Workload</td><td>CPU élevé sans raison (mineur)</td></tr><tr><td>Réseau</td><td>Connexion sortante inattendue</td></tr><tr><td>Données</td><td>Lecture de /etc/shadow ou de jetons</td></tr><tr><td>Utilisateurs</td><td>exec et get secrets inhabituels (audit log)</td></tr><tr><td>Infrastructure</td><td>Pod privilégié ou hostPath /</td></tr></tbody></table></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Enquêter sur les phases d’une attaque</h3>
+<p>Les attaques suivent des phases : accès initial, exécution, persistance, élévation de privilèges, déplacement latéral et vol de données. MITRE ATT&amp;CK et la matrice de menaces de Microsoft pour Kubernetes organisent ces phases.</p>
+<p>Pour reconstituer les faits, croisez l’alerte de Falco, les logs du conteneur et l’audit log de l’API server.</p>
+<p class="nt key"><b>Idée clé :</b> Gardez les preuves avant de supprimer le pod : logs, describe et l’alerte. Une fois le pod parti, le conteneur l’est aussi.</p></section>
+<section class="st"><h3><span>Étape 6 · Solution</span>Un conteneur immuable</h3>
+<p>Un conteneur immuable ne peut pas être modifié après son démarrage : readOnlyRootFilesystem: true, et emptyDir seulement là où l’app doit écrire (comme /tmp).</p>
+<p>Combinez avec runAsNonRoot, allowPrivilegeEscalation: false et une image sans shell. L’attaquant peut entrer, mais il lui est bien plus difficile d’écrire des outils ou de modifier l’app.</p>
+
+<pre><code>kubectl get pod api -o jsonpath='{.spec.containers[*].securityContext}'</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Audit log : qui a fait quoi</h3>
+<p>L’API server peut enregistrer chaque demande : qui, quoi, quand et avec quel résultat. Une Policy d’audit définit le niveau pour chaque cas : None, Metadata, Request ou RequestResponse.</p>
+<p>Les règles sont lues dans l’ordre et la première qui correspond l’emporte. Pour les Secrets, utilisez Metadata : enregistrer le corps écrirait le mot de passe dans le log.</p>
+</section>
+<section class="st"><h3><span>Étape 8 · Solution</span>Activer l’audit</h3>
+<p>Sur le kube-apiserver : --audit-policy-file=/etc/kubernetes/audit/policy.yaml et --audit-log-path=/var/log/kubernetes/audit/audit.log, plus --audit-log-maxage, --audit-log-maxbackup et --audit-log-maxsize pour la rotation.</p>
+<p>Le static pod doit voir ces chemins : ajoutez des volumes hostPath et des volumeMounts pour la policy et le dossier du log.</p>
+<p class="nt warn"><b>Attention :</b> Volume oublié ? L’API server ne démarre pas. Vérifiez avec crictl ps -a et les logs dans /var/log/pods.</p>
+<pre><code>grep audit /etc/kubernetes/manifests/kube-apiserver.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Problème</span>Trouver qui l’a fait</h3>
+<p>Un Secret a été supprimé. Chaque ligne d’audit.log est un JSON : cherchez le verb delete avec la resource secrets, et lisez user.username, sourceIPs et requestReceivedTimestamp.</p>
+<p>Ici, c’était le ServiceAccount ci-bot, qui avait plus de permissions que nécessaire. La correction se fait dans le RBAC.</p>
+
+<pre><code>grep '&quot;resource&quot;:&quot;secrets&quot;' /var/log/kubernetes/audit/audit.log | grep '&quot;verb&quot;:&quot;delete&quot;'</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Résumé</span>Résumé : détecter, contenir et enregistrer</h3>
+<p>La prévention n’est jamais complète. Assurez-vous de voir ce qui se passe dans les conteneurs et qui a touché à l’API.</p>
+
+<table><thead><tr><th>Objectif</th><th>Outil</th></tr></thead><tbody><tr><td>Comportement</td><td>Falco (syscalls)</td></tr><tr><td>Enquête</td><td>alertes + logs + audit log</td></tr><tr><td>Immuabilité</td><td>readOnlyRootFilesystem, image sans shell</td></tr><tr><td>Traces de l’API</td><td>audit log (Policy + options)</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#runtime-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/supply/" rel="prev">Leçon précédente : Chaîne d’approvisionnement : images, SBOM et signatures</a></nav>
+</main>
+</body>
+</html>

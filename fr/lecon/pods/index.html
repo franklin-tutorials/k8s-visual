@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pods et Deployments — Kubernetes Visual</title>
+<meta name="description" content="La plus petite pièce de Kubernetes, pourquoi elle est jetable, et comment le cluster garde des copies en vie. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/pods/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/pods/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Pods et Deployments">
+<meta property="og:description" content="La plus petite pièce de Kubernetes, pourquoi elle est jetable, et comment le cluster garde des copies en vie.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pods et Deployments">
+<meta name="twitter:description" content="La plus petite pièce de Kubernetes, pourquoi elle est jetable, et comment le cluster garde des copies en vie.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pods et Deployments","description":"La plus petite pièce de Kubernetes, pourquoi elle est jetable, et comment le cluster garde des copies en vie.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT11M","educationalLevel":"Débutant","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Faire tourner des apps · <a href="../../../licao/pods/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/pods/" hreflang="en" lang="en">English</a></p>
+<h1>Pods et Deployments</h1>
+<p class="lede">La plus petite pièce de Kubernetes, pourquoi elle est jetable, et comment le cluster garde des copies en vie.</p>
+<p class="chips"><span>11 min</span><span>Débutant</span><span>12 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#pods-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Savoir ce qu’est un pod</li><li>Savoir quand réunir des conteneurs dans un même pod</li><li>Comprendre pourquoi les pods sont jetables</li><li>Utiliser un Deployment pour garder des copies en vie</li><li>Voir le cluster se remettre de la perte d’une machine</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Concept</span>Le pod : la plus petite pièce de Kubernetes</h3>
+<p>Kubernetes n’exécute pas de conteneurs nus. Il emballe le conteneur dans un pod, qui reçoit sa propre adresse IP et constitue l’unité que le cluster démarre, remplace et arrête.</p>
+<p>Un pod est comme une cosse de petits pois : une enveloppe avec un ou plusieurs pois à l’intérieur. La plupart du temps, il ne contient qu’un seul conteneur.</p>
+<p class="nt key"><b>Idée clé :</b> Le conteneur est le programme emballé. Le pod est l’appartement où il habite dans le cluster, avec son adresse et ses ressources.</p>
+<pre><code>kubectl run api --image=loja/api:1.0</code></pre></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>Deux conteneurs, un pod</h3>
+<p>Parfois, deux conteneurs doivent vivre côte à côte. Exemple : l’API écrit ses logs dans un fichier, et un second conteneur lit ce fichier et envoie les logs à un système de supervision.</p>
+<p>Les conteneurs d’un même pod partagent une adresse (ils se parlent via localhost) et peuvent partager un dossier, appelé volume. L’assistant s’appelle un sidecar, comme la petite nacelle accrochée à une moto.</p>
+</section>
+<section class="st"><h3><span>Étape 3 · Concept</span>Quand réunir et quand séparer</h3>
+<p>Règle simple : ne mettez deux conteneurs dans le même pod que s’ils doivent naître, grandir et mourir ensemble.</p>
+<p>Ce n’est pas le cas du site et de la base de données. Le site a besoin de 3 copies aux heures de pointe ; la base, d’une seule. S’ils partageaient un pod, chaque copie du site traînerait une base avec elle. Ils vivent donc dans des pods séparés.</p>
+<p class="nt good"><b>Bon à savoir :</b> Dans le doute, séparez. Des pods séparés grandissent, se mettent à jour et tombent indépendamment.</p></section>
+<section class="st"><h3><span>Étape 4 · Problème</span>Les pods sont jetables</h3>
+<p>Le nœud a redémarré pour une mise à jour du système et le pod de l’API est mort avec lui. Il ne revient pas tout seul : un pod créé à la main n’a personne pour veiller sur lui.</p>
+<p>Kubernetes n’essaie pas de réparer un pod mort. Il préfère le jeter et en créer un nouveau.</p>
+<p class="nt warn"><b>Attention :</b> Ne gardez jamais de données importantes uniquement dans un pod. Quand il disparaît, tout son contenu disparaît avec lui.</p>
+<pre><code>kubectl get pods</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Un troupeau, pas des animaux de compagnie</h3>
+<p>Si votre chat tombe malade, vous l’emmenez chez le vétérinaire : il est unique. Dans un troupeau de mille têtes, chaque animal est considéré comme remplaçable. Kubernetes traite les pods comme un troupeau.</p>
+<p>Un pod de remplacement naît avec un autre nom et une autre adresse IP (de 10.1.0.12 à 10.1.0.47). Rien ne doit donc dépendre de l’adresse d’un pod en particulier.</p>
+<p class="nt key"><b>Idée clé :</b> Les pods vont et viennent. Ce qui reste stable, c’est la description de ce que vous voulez, pas le pod lui-même.</p></section>
+<section class="st"><h3><span>Étape 6 · Solution</span>Deployment : la commande écrite</h3>
+<p>Au lieu de créer les pods à la main, vous écrivez un Deployment : un fichier YAML (un format de texte simple) qui dit « je veux 3 copies de l’image loja/api:1.0 ».</p>
+<p>Vous envoyez le fichier avec kubectl apply. L’API server le vérifie et note la commande dans etcd. Aucun pod n’existe encore, mais le souhait est enregistré.</p>
+<p class="nt key"><b>Idée clé :</b> Le Deployment est la recette avec une quantité. Ce n’est pas un pod : il veille à ce que les pods existent.</p>
+<pre><code>kubectl apply -f deployment.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Les copies se répartissent</h3>
+<p>Le Deployment crée un ReplicaSet, un compteur dont le seul travail est de maintenir le bon nombre de copies. Le ReplicaSet crée 3 pods, et le scheduler place chacun sur un nœud différent.</p>
+<p>Cette répartition est voulue : si une machine tombe, les autres copies continuent de servir.</p>
+<p class="nt good"><b>Bon à savoir :</b> Les copies d’un pod s’appellent des réplicas. Pour tout ce qui compte, prévoyez-en au moins 2 ; 3 est le plus courant.</p></section>
+<section class="st"><h3><span>Étape 8 · Problème</span>Un pod tombe</h3>
+<p>Un bug a fait consommer trop de mémoire à l’API. Le nœud tue le conteneur pour protéger ses voisins ; dans le tableau de bord, cela apparaît comme OOMKilled, « tué par manque de mémoire ».</p>
+<p>Le contrôleur du ReplicaSet s’en aperçoit aussitôt : désiré 3, réel 2.</p>
+
+<pre><code>kubectl get deploy api</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Solution</span>Un remplaçant apparaît tout seul</h3>
+<p>Le ReplicaSet crée un nouveau pod, le scheduler choisit un nœud et, en quelques secondes, le compte est revenu à 3.</p>
+<p>Personne n’a été réveillé, aucun script n’a tourné. C’est ce qu’on appelle l’auto-réparation (self-healing).</p>
+<p class="nt key"><b>Idée clé :</b> Vous ne dites jamais « redémarre ce pod ». Vous dites « j’en veux 3 », et le système poursuit ce nombre.</p></section>
+<section class="st"><h3><span>Étape 10 · Problème</span>Et si une machine entière meurt ?</h3>
+<p>node-3 a eu une panne matérielle et ne répond plus. Son kubelet ne donne plus de nouvelles, et le plan de contrôle marque le nœud NotReady.</p>
+<p>Kubernetes attend un peu, environ 5 minutes par défaut, car ce n’est peut-être qu’une brève coupure réseau. Ensuite, il renonce aux pods de ce nœud.</p>
+<p class="nt warn"><b>Attention :</b> Pendant cette attente, l’app tourne avec une copie en moins. D’où l’intérêt d’avoir des réplicas en plus.</p></section>
+<section class="st"><h3><span>Étape 11 · Solution</span>Un remplaçant sur un nœud sain</h3>
+<p>Le ReplicaSet crée un remplaçant et le scheduler le place sur un nœud sain, node-1. Le réel correspond de nouveau au désiré.</p>
+<p>Quand node-3 reviendra, il recevra simplement de nouveaux pods par la suite. Rien n’a besoin d’être « remis à sa place ».</p>
+
+<pre><code>kubectl get pods -o wide</code></pre></section>
+<section class="st"><h3><span>Étape 12 · Résumé</span>Résumé : Pod, ReplicaSet et Deployment</h3>
+<p>Au quotidien, vous n’écrivez que des Deployments. Les ReplicaSets et les pods en découlent.</p>
+<p class="nt good"><b>Bon à savoir :</b> Les bases de données et autres apps qui stockent des données utilisent un cousin du Deployment, le StatefulSet, qui donne à chaque copie un nom et un disque fixes.</p>
+<table><thead><tr><th>Objet</th><th>Ce que c’est</th><th>S’il disparaît…</th></tr></thead><tbody><tr><td>Pod</td><td>Logement de 1+ conteneurs, avec une IP</td><td>Ne revient pas</td></tr><tr><td>ReplicaSet</td><td>Compteur de copies</td><td>Le Deployment le recrée</td></tr><tr><td>Deployment</td><td>Commande : image + quantité</td><td>Reste enregistré dans etcd</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#pods-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/images/" rel="prev">Leçon précédente : Images de conteneurs</a><a href="../../../fr/lecon/workloads/" rel="next">Leçon suivante : Workloads : DaemonSet, StatefulSet, Job et plus</a></nav>
+</main>
+</body>
+</html>

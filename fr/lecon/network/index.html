@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réseau du cluster : CNI, Services et CoreDNS — Kubernetes Visual</title>
+<meta name="description" content="Comment les pods se trouvent : le modèle réseau, les types de Service, le DNS du cluster et la Gateway API. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/network/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/network/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Réseau du cluster : CNI, Services et CoreDNS">
+<meta property="og:description" content="Comment les pods se trouvent : le modèle réseau, les types de Service, le DNS du cluster et la Gateway API.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Réseau du cluster : CNI, Services et CoreDNS">
+<meta name="twitter:description" content="Comment les pods se trouvent : le modèle réseau, les types de Service, le DNS du cluster et la Gateway API.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Réseau du cluster : CNI, Services et CoreDNS","description":"Comment les pods se trouvent : le modèle réseau, les types de Service, le DNS du cluster et la Gateway API.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT14M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Faire tourner des apps · <a href="../../../licao/network/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/network/" hreflang="en" lang="en">English</a></p>
+<h1>Réseau du cluster : CNI, Services et CoreDNS</h1>
+<p class="lede">Comment les pods se trouvent : le modèle réseau, les types de Service, le DNS du cluster et la Gateway API.</p>
+<p class="chips"><span>14 min</span><span>Intermédiaire</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#network-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre le modèle réseau des pods</li><li>Savoir ce que font CNI et kube-proxy</li><li>Distinguer ClusterIP, NodePort et LoadBalancer</li><li>Utiliser les Services headless et CoreDNS</li><li>Déboguer le DNS</li><li>Découvrir la Gateway API</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>La règle d’or du réseau</h3>
+<p>Dans Kubernetes, chaque pod a sa propre IP, et n’importe quel pod peut parler à n’importe quel autre par son IP, sur n’importe quel nœud, sans traduction d’adresse (NAT).</p>
+<p>C’est comme si tous les pods étaient sur le même réseau local, même répartis sur des machines différentes.</p>
+<p class="nt key"><b>Idée clé :</b> Les pods ont une IP, tout le monde peut joindre tout le monde, sans NAT. Par défaut, rien n’est bloqué non plus : c’est le rôle de la NetworkPolicy.</p></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>CNI : qui construit le réseau</h3>
+<p>Kubernetes définit la règle mais ne réalise pas le réseau. C’est un plugin CNI (Container Network Interface) qui s’en charge : Calico, Cilium, Flannel…</p>
+<p>Il tourne sur chaque nœud (un DaemonSet), donne une IP à chaque nouveau pod et crée les routes entre les nœuds.</p>
+<p class="nt good"><b>Bon à savoir :</b> La configuration du CNI est dans /etc/cni/net.d et les binaires dans /opt/cni/bin. C’est là qu’il faut regarder si les pods n’ont pas d’IP.</p></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>kube-proxy : le vrai visage du Service</h3>
+<p>L’IP d’un Service est virtuelle : aucune carte réseau ne porte cette adresse. Sur chaque nœud, kube-proxy crée des règles (iptables ou IPVS) qui remplacent l’IP du Service par celle d’un vrai pod.</p>
+<p>C’est pourquoi le Service fonctionne depuis n’importe quel nœud : les règles sont partout.</p>
+<p class="nt good"><b>Bon à savoir :</b> Certains CNI, comme Cilium, peuvent remplacer kube-proxy grâce à eBPF.</p></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>ClusterIP : seulement dans le cluster</h3>
+<p>Le type par défaut. Le Service reçoit une IP virtuelle (comme 10.96.0.20) et un nom DNS, joignables seulement depuis l’intérieur du cluster.</p>
+<p>port est le port du Service ; targetPort est celui du conteneur. Ils peuvent différer : 80 sur le Service, 8080 dans l’app.</p>
+<p class="nt warn"><b>Attention :</b> Hors du cluster, personne ne peut joindre un ClusterIP. Pour cela, utilisez NodePort, LoadBalancer, Ingress ou Gateway.</p>
+<pre><code>kubectl expose deploy api --port=80 --target-port=8080</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>NodePort : un port sur chaque nœud</h3>
+<p>Un NodePort ouvre le même port (entre 30000 et 32767) sur tous les nœuds. Joindre n’importe quel nœud sur ce port mène au Service.</p>
+<p>Il inclut un ClusterIP en dessous. Bon pour les tests et les labos ; en production, il est en général derrière un répartiteur de charge.</p>
+
+<pre><code>kubectl expose deploy api --type=NodePort --port=80</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>LoadBalancer : le répartiteur du cloud</h3>
+<p>Sur des clouds comme AWS, GCP et Azure, un Service LoadBalancer demande au fournisseur un répartiteur externe avec une IP publique, qui envoie le trafic aux nœuds.</p>
+<p>En dessous, il crée un NodePort et un ClusterIP. Sur un cluster local sans fournisseur, l’IP externe reste &lt;pending&gt; jusqu’à l’installation d’un outil comme MetalLB.</p>
+</section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Endpoints et Services headless</h3>
+<p>Derrière chaque Service, il y a une liste d’endpoints (aujourd’hui dans des EndpointSlices) avec les IP des pods prêts.</p>
+<p>Un Service headless (clusterIP: None) n’a pas d’IP virtuelle : le DNS renvoie directement les IP des pods. On l’utilise avec les StatefulSets, où chaque réplica a son propre nom (db-0, db-1…).</p>
+</section>
+<section class="st"><h3><span>Étape 8 · Concept</span>CoreDNS : les noms du cluster</h3>
+<p>CoreDNS tourne dans kube-system et répond aux noms du cluster. Un Service devient api.loja.svc.cluster.local.</p>
+<p>Dans le même namespace, « api » suffit ; depuis un autre namespace, « api.loja ». Le /etc/resolv.conf de chaque pod pointe déjà vers CoreDNS.</p>
+
+<table><thead><tr><th>Depuis</th><th>Nom qui fonctionne</th></tr></thead><tbody><tr><td>Même namespace</td><td>api</td></tr><tr><td>Autre namespace</td><td>api.loja</td></tr><tr><td>Nom complet</td><td>api.loja.svc.cluster.local</td></tr></tbody></table>
+<pre><code>kubectl run t --image=busybox --rm -it -- nslookup api.loja</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Problème</span>Quand le DNS échoue</h3>
+<p>Des pods reçoivent des timeouts ou NXDOMAIN en appelant d’autres services ? Testez avec un pod temporaire : kubectl run t --image=busybox --rm -it -- nslookup api.loja.</p>
+<p>Si même kubernetes.default n’est pas résolu, regardez les pods CoreDNS (kubectl -n kube-system get pods -l k8s-app=kube-dns), leurs logs et le ConfigMap coredns.</p>
+<p class="nt warn"><b>Attention :</b> Si le nom n’est pas résolu mais que l’IP du Service répond, c’est le DNS. Si même l’IP échoue, c’est le Service ou le réseau.</p>
+<pre><code>kubectl -n kube-system logs -l k8s-app=kube-dns</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Gateway API : le successeur de l’Ingress</h3>
+<p>La Gateway API sépare l’entrée en plusieurs rôles. La GatewayClass dit quelle implémentation utiliser ; le Gateway définit où écouter (port, domaine, certificat) ; les routes, comme HTTPRoute, disent vers quel Service va chaque chemin.</p>
+<p>L’équipe infrastructure gère ainsi le Gateway, et chaque équipe d’app crée ses propres routes.</p>
+<p class="nt good"><b>Bon à savoir :</b> L’Ingress existe toujours et tombe aussi à l’examen. La Gateway API est plus expressive : poids pour un canary, en-têtes, plusieurs protocoles.</p></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : comment le trafic atteint le pod</h3>
+<p>Le CNI donne des IP aux pods, kube-proxy réalise les Services, CoreDNS donne des noms, et Ingress ou Gateway ouvrent la porte vers l’extérieur.</p>
+
+<table><thead><tr><th>Type</th><th>Portée</th></tr></thead><tbody><tr><td>ClusterIP</td><td>Seulement dans le cluster</td></tr><tr><td>NodePort</td><td>Un port sur chaque nœud</td></tr><tr><td>LoadBalancer</td><td>IP publique du cloud</td></tr><tr><td>Headless</td><td>DNS direct vers les pods</td></tr><tr><td>Gateway/Ingress</td><td>HTTP(S) selon des règles</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#network-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/service/" rel="prev">Leçon précédente : Service et Ingress</a><a href="../../../fr/lecon/netpol/" rel="next">Leçon suivante : NetworkPolicy</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaîne d’approvisionnement : images, SBOM et signatures — Kubernetes Visual</title>
+<meta name="description" content="Du code au pod, chaque étape peut être attaquée. Images minimales, recherche de vulnérabilités, SBOM, analyse statique, signatures et registres autorisés uniquement. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/supply/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/supply/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Chaîne d’approvisionnement : images, SBOM et signatures">
+<meta property="og:description" content="Du code au pod, chaque étape peut être attaquée. Images minimales, recherche de vulnérabilités, SBOM, analyse statique, signatures et registres autorisés uniquement.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chaîne d’approvisionnement : images, SBOM et signatures">
+<meta name="twitter:description" content="Du code au pod, chaque étape peut être attaquée. Images minimales, recherche de vulnérabilités, SBOM, analyse statique, signatures et registres autorisés uniquement.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Chaîne d’approvisionnement : images, SBOM et signatures","description":"Du code au pod, chaque étape peut être attaquée. Images minimales, recherche de vulnérabilités, SBOM, analyse statique, signatures et registres autorisés uniquement.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT14M","educationalLevel":"Avancé","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Sécurité avancée (CKS) · <a href="../../../licao/supply/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/supply/" hreflang="en" lang="en">English</a></p>
+<h1>Chaîne d’approvisionnement : images, SBOM et signatures</h1>
+<p class="lede">Du code au pod, chaque étape peut être attaquée. Images minimales, recherche de vulnérabilités, SBOM, analyse statique, signatures et registres autorisés uniquement.</p>
+<p class="chips"><span>14 min</span><span>Avancé</span><span>10 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#supply-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Voir les maillons de la chaîne</li><li>Construire des images minimales</li><li>Scanner les images avec Trivy</li><li>Générer un SBOM</li><li>Analyser les manifestes avec Kubesec et KubeLinter</li><li>Signer les images et n’autoriser que des registres fiables</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>De git au pod</h3>
+<p>Le code va dans git, la CI construit l’image, l’image va au registre et le cluster la télécharge. Un attaquant peut entrer par n’importe quel maillon : une dépendance malveillante, une CI compromise, une image remplacée dans le registre.</p>
+<p>Supply Chain Security vaut 20 % de la CKS.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Concept</span>Une image de base minimale</h3>
+<p>Moins il y a de choses dans l’image, moins il y a de vulnérabilités et d’outils pour un attaquant. Utilisez un build multi-stage : compilez dans une image complète et ne copiez que le résultat dans une base distroless ou alpine.</p>
+<p>Dans le Dockerfile, définissez USER avec un utilisateur sans privilèges et fixez la version de la base, jamais latest.</p>
+<p class="nt good"><b>Bon à savoir :</b> Les images distroless n’ont ni shell ni gestionnaire de paquets. Qui entre dans le conteneur n’a aucun outil.</p>
+<pre><code>podman build -t loja/api:v2 .</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Problème</span>Chercher les vulnérabilités</h3>
+<p>Trivy compare les paquets de l’image à des bases de vulnérabilités connues (CVE). trivy image --severity HIGH,CRITICAL loja/api:v2 n’affiche que les plus graves.</p>
+<p>La sortie indique le paquet, la CVE, la version installée et la version qui la corrige.</p>
+
+<pre><code>trivy image --severity HIGH,CRITICAL loja/api:v2</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Solution</span>Corriger et scanner de nouveau</h3>
+<p>Mettez à jour l’image de base ou le paquet vers la version corrigée, reconstruisez et scannez de nouveau. Ne déployez qu’ensuite.</p>
+<p>Dans la CI, Trivy peut faire échouer le build s’il trouve quelque chose de grave : --exit-code 1 avec --severity CRITICAL.</p>
+
+<pre><code>trivy image --severity HIGH,CRITICAL loja/api:v3</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>SBOM : la liste des ingrédients</h3>
+<p>Un SBOM (Software Bill of Materials) liste tous les composants d’une image : paquets, bibliothèques et versions. Les formats les plus courants sont CycloneDX et SPDX.</p>
+<p>trivy image --format cyclonedx --output sbom.json loja/api:v3 génère le SBOM. Quand une nouvelle CVE sort, trivy sbom sbom.json dit si l’image est touchée sans la retélécharger.</p>
+
+<pre><code>trivy image --format cyclonedx --output sbom.json loja/api:v3</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Analyse statique des manifestes</h3>
+<p>Avant l’apply, des outils lisent le YAML et signalent les risques : privileged, exécution en root, absence de limites, hostPath.</p>
+<p>kubesec scan pod.yaml renvoie une note et des suggestions. kube-linter lint pod.yaml liste les problèmes par règle. Les deux s’intègrent à la CI.</p>
+
+<pre><code>kubesec scan pod.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Signer et vérifier les images</h3>
+<p>Avec cosign, la CI signe l’image après le build : cosign sign --key cosign.key registry.loja.com/api@sha256:&lt;digest&gt;. La signature est stockée dans le registre lui-même.</p>
+<p>Avant de déployer : cosign verify --key cosign.pub registry.loja.com/api:v3. Une image remplacée ou non signée échoue à la vérification.</p>
+
+<pre><code>cosign verify --key cosign.pub registry.loja.com/api:v3</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Solution</span>Uniquement les registres autorisés</h3>
+<p>Un admission controller refuse les pods dont l’image vient d’ailleurs. Avec une ValidatingAdmissionPolicy (et son binding), la règle CEL peut être object.spec.containers.all(c, c.image.startsWith('registry.loja.com/')).</p>
+<p>Autre option, courante à l’examen : ImagePolicyWebhook. Le kube-apiserver interroge un service externe avant d’accepter chaque image, avec une configuration via --admission-control-config-file.</p>
+<p class="nt warn"><b>Attention :</b> Dans ImagePolicyWebhook, defaultAllow: false refuse tout quand le service externe ne répond pas. Vérifiez ce que demande la tâche.</p>
+<pre><code>kubectl run x --image=docker.io/evil/miner</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Compromis</span>Compromis : tag ou digest</h3>
+<p>Un tag (api:v3) peut être déplacé vers une autre image dans le registre. Un digest (api@sha256:…) identifie exactement un contenu et ne change jamais.</p>
+<p>Fixer le digest garantit que vous exécutez ce qui a été scanné et signé, mais chaque mise à jour demande de changer le digest dans le manifeste, idéalement depuis la CI.</p>
+
+<pre><code>kubectl set image deploy/api api=registry.loja.com/api@sha256:&lt;digest&gt;</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Résumé</span>Résumé : faire confiance à chaque maillon</h3>
+<p>Contrôlez chaque étape : ce qui entre dans l’image, ce qu’elle contient, qui l’a signée et d’où elle vient.</p>
+
+<table><thead><tr><th>Maillon</th><th>Contrôle</th></tr></thead><tbody><tr><td>Base</td><td>distroless ou alpine, USER sans privilèges</td></tr><tr><td>Vulnérabilités</td><td>trivy image</td></tr><tr><td>Inventaire</td><td>SBOM (CycloneDX, SPDX)</td></tr><tr><td>Manifestes</td><td>kubesec, kube-linter</td></tr><tr><td>Intégrité</td><td>cosign sign / verify</td></tr><tr><td>Origine</td><td>ValidatingAdmissionPolicy ou ImagePolicyWebhook</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#supply-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/isolamento/" rel="prev">Leçon précédente : Isolation et chiffrement : Secrets, sandbox et mTLS</a><a href="../../../fr/lecon/runtime/" rel="next">Leçon suivante : Sécurité à l’exécution : Falco, menaces et audit</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Images de conteneurs — Kubernetes Visual</title>
+<meta name="description" content="Comment une image est construite en couches, publiée, et gardée petite et sûre. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/images/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/images/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Images de conteneurs">
+<meta property="og:description" content="Comment une image est construite en couches, publiée, et gardée petite et sûre.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Images de conteneurs">
+<meta name="twitter:description" content="Comment une image est construite en couches, publiée, et gardée petite et sûre.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Images de conteneurs","description":"Comment une image est construite en couches, publiée, et gardée petite et sûre.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT10M","educationalLevel":"Débutant","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Fondamentaux · <a href="../../../licao/images/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/images/" hreflang="en" lang="en">English</a></p>
+<h1>Images de conteneurs</h1>
+<p class="lede">Comment une image est construite en couches, publiée, et gardée petite et sûre.</p>
+<p class="chips"><span>10 min</span><span>Débutant</span><span>9 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#images-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Lire un Dockerfile</li><li>Comprendre les couches et le cache</li><li>Publier une image dans un registre</li><li>Faire des builds multi-stage</li><li>Utiliser les tags de façon responsable</li><li>Rendre l’image plus sûre</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Une image est une pile de couches</h3>
+<p>Une image n’est pas un fichier unique : c’est une pile de couches posées les unes sur les autres. Les instructions du Dockerfile qui modifient des fichiers créent chacune une couche.</p>
+<p>La première est la base (comme node:22, qui inclut déjà Node.js) ; viennent ensuite vos fichiers et vos commandes.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Concept</span>Le Dockerfile, ligne par ligne</h3>
+<p>FROM choisit l’image de base. WORKDIR définit le dossier de travail. COPY apporte des fichiers de votre ordinateur. RUN exécute une commande pendant la construction, comme installer des dépendances.</p>
+<p>CMD (ou ENTRYPOINT) dit quoi exécuter au démarrage du conteneur. docker build -t loja/api:1.0 . transforme le tout en une image avec un nom et un tag.</p>
+<p class="nt good"><b>Bon à savoir :</b> Des outils comme podman et buildah utilisent le même Dockerfile, sans avoir besoin de Docker.</p>
+<pre><code>docker build -t loja/api:1.0 .</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>Cache : ne refaire que ce qui a changé</h3>
+<p>À la reconstruction, les couches inchangées viennent du cache. Si seul le code a changé, seule la dernière couche (COPY . .) est refaite : la construction prend quelques secondes.</p>
+<p>D’où l’importance de l’ordre : ce qui change rarement (les dépendances) en premier ; ce qui change toujours (le code), en dernier.</p>
+</section>
+<section class="st"><h3><span>Étape 4 · Problème</span>Mauvais ordre, construction lente</h3>
+<p>Si COPY . . vient avant RUN npm ci, le moindre changement de code invalide le cache à partir de là. Les dépendances sont retéléchargées à chaque construction.</p>
+<p>Copiez d’abord seulement les fichiers package*.json, installez, puis copiez le reste.</p>
+<p class="nt warn"><b>Attention :</b> Une couche modifiée invalide toutes les couches suivantes.</p></section>
+<section class="st"><h3><span>Étape 5 · Solution</span>Publier dans le registre</h3>
+<p>docker push envoie l’image à un registre (Docker Hub, GHCR, ECR, Harbor). Les nœuds du cluster la téléchargent de là quand un pod en a besoin.</p>
+<p>Le nom complet inclut le registre : registry.loja.com/api:1.0. Sans adresse, c’est Docker Hub par défaut.</p>
+
+<pre><code>docker push registry.loja.com/api:1.0</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Multi-stage : construire gros, livrer petit</h3>
+<p>Compiler demande des outils lourds ; exécuter, non. Un Dockerfile multi-stage a plusieurs FROM : la première étape compile, la dernière ne copie que le résultat (COPY --from=build).</p>
+<p>L’image finale pèse des dizaines de Mo au lieu de centaines : elle se télécharge plus vite et offre moins de prise à un attaquant.</p>
+</section>
+<section class="st"><h3><span>Étape 7 · Compromis</span>Compromis : le danger de latest</h3>
+<p>latest n’est qu’un nom ; il ne veut pas dire « la plus récente », et peut désigner des choses différentes selon le moment. Deux nœuds peuvent faire tourner des versions différentes sous le même tag.</p>
+<p>Utilisez des tags de version (api:1.4.2) ou, pour être sûr, le digest (api@sha256:…), qui identifie le contenu exact.</p>
+<p class="nt warn"><b>Attention :</b> imagePullPolicy Always vérifie le registre à chaque démarrage ; IfNotPresent utilise ce qui est déjà sur le nœud. Avec latest, la valeur par défaut est Always.</p></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>Des images plus sûres</h3>
+<p>Partez d’une base minimale (alpine, distroless). Ajoutez USER avec un utilisateur sans privilèges, pour que le conteneur ne tourne pas en root.</p>
+<p>Scannez l’image avec des outils comme Trivy avant de la publier, et reconstruisez-la quand la base reçoit des correctifs.</p>
+</section>
+<section class="st"><h3><span>Étape 9 · Résumé</span>Résumé : de bonnes images</h3>
+<p>Petites, avec une version fixe, sans root, et avec les couches dans le bon ordre.</p>
+
+<table><thead><tr><th>Pratique</th><th>Pourquoi</th></tr></thead><tbody><tr><td>Multi-stage</td><td>Petite image finale</td></tr><tr><td>Ordre des couches</td><td>Cache rapide</td></tr><tr><td>Tag de version</td><td>Déploiements prévisibles</td></tr><tr><td>USER non root</td><td>Moins de risques</td></tr><tr><td>Base minimale</td><td>Moins de failles connues</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#images-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/cluster/" rel="prev">Leçon précédente : Anatomie d’un cluster</a><a href="../../../fr/lecon/pods/" rel="next">Leçon suivante : Pods et Deployments</a></nav>
+</main>
+</body>
+</html>

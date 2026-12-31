@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/intro/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/intro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/intro/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/intro/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/intro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/intro/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/intro/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/intro/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/cluster/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/cluster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/cluster/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/cluster/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/cluster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/cluster/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/cluster/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/cluster/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/images/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/images/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/images/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/images/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/images/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/images/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/images/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/images/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/images/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/pods/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/pods/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/pods/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/pods/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/pods/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/pods/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/pods/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/pods/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/pods/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/workloads/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/workloads/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/workloads/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/workloads/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/workloads/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/workloads/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/workloads/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/workloads/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/workloads/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/config/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/config/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/config/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/config/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/config/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/config/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/config/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/config/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/storage/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/storage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/storage/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/storage/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/storage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/storage/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/storage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/storage/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/storage/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/service/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/service/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/service/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/service/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/service/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/service/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/service/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/service/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/network/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/network/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/network/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/network/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/network/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/network/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/network/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/network/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/network/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/netpol/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/netpol/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/netpol/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/netpol/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/netpol/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/netpol/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/netpol/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/netpol/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/netpol/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/netpol/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/netpol/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/netpol/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/escala/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/escala/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/escala/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/escala/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/escala/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/escala/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/escala/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/escala/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/escala/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/sched/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sched/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sched/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sched/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sched/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sched/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sched/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sched/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/rollout/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rollout/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rollout/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rollout/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rollout/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rollout/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rollout/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rollout/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rollout/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rollout/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rollout/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rollout/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/probes/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/probes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/probes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/probes/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/probes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/probes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/probes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/probes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/probes/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/nodefail/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/nodefail/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/nodefail/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/nodefail/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/nodefail/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/nodefail/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/nodefail/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/nodefail/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/nodefail/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/helm/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/helm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/helm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/helm/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/helm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/helm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/helm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/helm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/helm/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/observ/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/observ/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/observ/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/observ/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/observ/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/observ/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/observ/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/observ/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/observ/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/observ/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/observ/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/observ/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/kubeadm/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/kubeadm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/kubeadm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/kubeadm/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/kubeadm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/kubeadm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/kubeadm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/kubeadm/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/trouble/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/trouble/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/trouble/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/trouble/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/trouble/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/trouble/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/trouble/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/trouble/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/trouble/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/extend/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/extend/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/extend/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/extend/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/extend/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/extend/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/extend/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/extend/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/rbac/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rbac/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/tudo/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/tudo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/tudo/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/tudo/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/tudo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/tudo/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/tudo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/tudo/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/tudo/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/hardening/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/hardening/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/hardening/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/hardening/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/hardening/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/hardening/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/hardening/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/hardening/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/hardening/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/hardening/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/hardening/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/hardening/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/sistema/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sistema/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sistema/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sistema/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sistema/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sistema/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sistema/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sistema/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sistema/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/isolamento/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/isolamento/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/isolamento/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/isolamento/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/isolamento/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/isolamento/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/isolamento/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/isolamento/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/isolamento/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/isolamento/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/isolamento/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/isolamento/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/supply/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/supply/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/supply/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/supply/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/supply/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/supply/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/supply/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/supply/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/supply/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/licao/runtime/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/runtime/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/runtime/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/en/lesson/runtime/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/runtime/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/runtime/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/"/>
+  </url>
+  <url>
+    <loc>https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/runtime/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/runtime/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/runtime/"/>
+  </url>
+</urlset>

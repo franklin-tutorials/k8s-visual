@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConfigMaps, Secrets et SecurityContext — Kubernetes Visual</title>
+<meta name="description" content="Sortir les réglages et les mots de passe de l’image, et faire tourner les conteneurs avec le moins de pouvoir possible. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/config/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/config/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="ConfigMaps, Secrets et SecurityContext">
+<meta property="og:description" content="Sortir les réglages et les mots de passe de l’image, et faire tourner les conteneurs avec le moins de pouvoir possible.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ConfigMaps, Secrets et SecurityContext">
+<meta name="twitter:description" content="Sortir les réglages et les mots de passe de l’image, et faire tourner les conteneurs avec le moins de pouvoir possible.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"ConfigMaps, Secrets et SecurityContext","description":"Sortir les réglages et les mots de passe de l’image, et faire tourner les conteneurs avec le moins de pouvoir possible.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/config/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT12M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Faire tourner des apps · <a href="../../../licao/config/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/config/" hreflang="en" lang="en">English</a></p>
+<h1>ConfigMaps, Secrets et SecurityContext</h1>
+<p class="lede">Sortir les réglages et les mots de passe de l’image, et faire tourner les conteneurs avec le moins de pouvoir possible.</p>
+<p class="chips"><span>12 min</span><span>Intermédiaire</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#config-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Séparer les réglages de l’image avec un ConfigMap</li><li>Choisir entre variable d’environnement et fichier</li><li>Garder les mots de passe dans des Secrets</li><li>Faire tourner des conteneurs sans root</li><li>Bloquer les pods dangereux avec Pod Security</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Problème</span>Des réglages prisonniers de l’image</h3>
+<p>L’adresse de la base a été écrite directement dans le code de l’API : DB_HOST=prod-db. Pour faire tourner la même API en préproduction, l’équipe doit construire une autre image.</p>
+<p>Une image par environnement, c’est lent et risqué : l’image testée n’est pas celle qui part en production.</p>
+<p class="nt warn"><b>Attention :</b> La règle des apps modernes : la même image partout, seuls les réglages changent.</p></section>
+<section class="st"><h3><span>Étape 2 · Solution</span>ConfigMap : les réglages hors de l’image</h3>
+<p>Un ConfigMap est un objet Kubernetes qui stocke des paires clé-valeur ou des fichiers de configuration entiers, comme DB_HOST=db.</p>
+<p>Les pods lisent le ConfigMap au démarrage. Pour un autre environnement, il suffit d’un autre ConfigMap du même nom dans un autre namespace ; l’image reste la même.</p>
+<p class="nt key"><b>Idée clé :</b> Les ConfigMaps servent aux données non secrètes. Limite de 1 MiB par objet.</p>
+<pre><code>kubectl create configmap loja-config --from-literal=DB_HOST=db</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>Deux façons de livrer : variable ou fichier</h3>
+<p>En variable d’environnement : env avec valueFrom.configMapKeyRef (une clé) ou envFrom (toutes les clés d’un coup).</p>
+<p>En fichier : un volume configMap monté dans un dossier, par exemple /etc/config. Chaque clé y devient un fichier.</p>
+<p class="nt good"><b>Bon à savoir :</b> Utilisez env pour les valeurs courtes (ports, URL) et un volume pour les fichiers entiers (nginx.conf, application.yaml).</p></section>
+<section class="st"><h3><span>Étape 4 · Compromis</span>Compromis : qui voit le changement ?</h3>
+<p>Vous avez modifié le ConfigMap. Le pod qui l’a reçu en volume voit le nouveau fichier en une minute environ, tout seul.</p>
+<p>Le pod qui l’a reçu en variable d’environnement garde l’ancienne valeur : les variables ne sont lues qu’au démarrage du conteneur. Il faut le redémarrer.</p>
+<p class="nt warn"><b>Attention :</b> Les montages avec subPath ne se mettent pas à jour tout seuls non plus. Dans le doute, kubectl rollout restart.</p>
+<pre><code>kubectl rollout restart deployment/api</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Solution</span>Secret : pour les mots de passe et les clés</h3>
+<p>Mots de passe, jetons et certificats vont dans un Secret. Il fonctionne presque comme un ConfigMap : env ou volume.</p>
+<p>La différence est dans le traitement : le RBAC peut limiter qui lit les Secrets, le kubelet garde les volumes de Secret en mémoire (tmpfs) sur le nœud, et ils peuvent être chiffrés dans etcd.</p>
+<p class="nt warn"><b>Attention :</b> Par défaut, la valeur n’est qu’en base64. echo … | base64 -d affiche le mot de passe. Ce n’est pas du chiffrement.</p>
+<pre><code>kubectl create secret generic db-cred --from-literal=password=s3nh4</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Les sortes de Secret</h3>
+<p>Opaque est le type générique, pour n’importe quelle clé-valeur. kubernetes.io/tls contient un certificat et sa clé (utilisé par l’Ingress pour le HTTPS).</p>
+<p>kubernetes.io/dockerconfigjson contient les identifiants d’un registre privé. Le pod indique ce Secret dans imagePullSecrets pour pouvoir télécharger l’image.</p>
+
+<table><thead><tr><th>Type</th><th>Comment le créer</th></tr></thead><tbody><tr><td>Opaque</td><td>create secret generic</td></tr><tr><td>TLS</td><td>create secret tls</td></tr><tr><td>Registre</td><td>create secret docker-registry</td></tr></tbody></table>
+<pre><code>kubectl create secret tls loja-tls --cert=tls.crt --key=tls.key</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Problème</span>Un conteneur qui tourne en root</h3>
+<p>Par défaut, beaucoup d’images tournent en root (utilisateur 0). Si quelqu’un pénètre dans l’app par une faille, il commence avec le pouvoir maximal dans le conteneur.</p>
+<p>Combiné à d’autres erreurs (un dossier du nœud monté, un conteneur privilégié), l’attaquant peut atteindre le nœud lui-même.</p>
+<p class="nt warn"><b>Attention :</b> Root dans le conteneur, c’est une étape de moins entre une faille de l’app et le contrôle de la machine.</p></section>
+<section class="st"><h3><span>Étape 8 · Solution</span>SecurityContext : tourner avec moins de pouvoir</h3>
+<p>Le securityContext définit comment le conteneur s’exécute. runAsNonRoot: true refuse de démarrer en root ; runAsUser: 1000 choisit l’utilisateur.</p>
+<p>readOnlyRootFilesystem: true interdit d’écrire sur le disque du conteneur, et allowPrivilegeEscalation: false l’empêche de gagner du pouvoir après son démarrage.</p>
+<p class="nt key"><b>Idée clé :</b> Le securityContext se place sur le pod (vaut pour tous les conteneurs) ou sur chaque conteneur (prend le pas sur celui du pod).</p></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>Capabilities : les pouvoirs un par un</h3>
+<p>Sous Linux, les pouvoirs de root sont découpés en capabilities : ouvrir des ports inférieurs à 1024, modifier le réseau, changer le propriétaire des fichiers…</p>
+<p>Le plus sûr est capabilities.drop: [&quot;ALL&quot;], puis de ne rajouter que le nécessaire, comme add: [&quot;NET_BIND_SERVICE&quot;] pour écouter sur le port 80.</p>
+<p class="nt good"><b>Bon à savoir :</b> privileged: true active toutes les capabilities et donne accès à presque tout sur le nœud. À éviter, sauf pour des agents système très particuliers.</p></section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Pod Security : le videur du namespace</h3>
+<p>Pour ne pas compter sur chaque équipe pour penser au securityContext, l’admission controller Pod Security impose des règles par namespace.</p>
+<p>Avec le label pod-security.kubernetes.io/enforce=restricted, l’API server refuse les pods qui tournent en root, demandent des privilèges ou n’abandonnent pas les capabilities.</p>
+
+<table><thead><tr><th>Niveau</th><th>Ce qu’il exige</th></tr></thead><tbody><tr><td>privileged</td><td>Rien, tout est permis</td></tr><tr><td>baseline</td><td>Bloque le plus dangereux</td></tr><tr><td>restricted</td><td>Toutes les bonnes pratiques</td></tr></tbody></table>
+<pre><code>kubectl label ns loja pod-security.kubernetes.io/enforce=restricted</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : configuration et sécurité des pods</h3>
+<p>L’image est la même partout ; ce qui change vient des ConfigMaps et des Secrets, et le conteneur tourne avec le moins de pouvoir possible.</p>
+
+<table><thead><tr><th>Ressource</th><th>À quoi elle sert</th></tr></thead><tbody><tr><td>ConfigMap</td><td>Réglages ordinaires</td></tr><tr><td>Secret</td><td>Mots de passe, jetons, certificats</td></tr><tr><td>securityContext</td><td>Utilisateur, permissions, disque</td></tr><tr><td>Pod Security</td><td>Règles par namespace</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#config-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/workloads/" rel="prev">Leçon précédente : Workloads : DaemonSet, StatefulSet, Job et plus</a><a href="../../../fr/lecon/storage/" rel="next">Leçon suivante : Stockage : volumes, PV, PVC et StorageClass</a></nav>
+</main>
+</body>
+</html>

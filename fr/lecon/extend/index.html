@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extensions : CRI, CNI, CSI, CRD et Operators — Kubernetes Visual</title>
+<meta name="description" content="Kubernetes est une plateforme : plugins de runtime, de réseau et de disque, et nouveaux types d’objets avec leurs propres contrôleurs. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/extend/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/extend/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Extensions : CRI, CNI, CSI, CRD et Operators">
+<meta property="og:description" content="Kubernetes est une plateforme : plugins de runtime, de réseau et de disque, et nouveaux types d’objets avec leurs propres contrôleurs.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Extensions : CRI, CNI, CSI, CRD et Operators">
+<meta name="twitter:description" content="Kubernetes est une plateforme : plugins de runtime, de réseau et de disque, et nouveaux types d’objets avec leurs propres contrôleurs.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Extensions : CRI, CNI, CSI, CRD et Operators","description":"Kubernetes est une plateforme : plugins de runtime, de réseau et de disque, et nouveaux types d’objets avec leurs propres contrôleurs.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/extend/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT12M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Administration du cluster · <a href="../../../licao/extend/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/extend/" hreflang="en" lang="en">English</a></p>
+<h1>Extensions : CRI, CNI, CSI, CRD et Operators</h1>
+<p class="lede">Kubernetes est une plateforme : plugins de runtime, de réseau et de disque, et nouveaux types d’objets avec leurs propres contrôleurs.</p>
+<p class="chips"><span>12 min</span><span>Intermédiaire</span><span>10 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#extend-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Connaître les interfaces CRI, CNI et CSI</li><li>Comprendre ce qu’est une CRD</li><li>Comprendre le modèle Operator</li><li>Installer et explorer des operators</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Trois prises standard</h3>
+<p>Le kubelet ne sait pas, tout seul, exécuter des conteneurs, câbler des réseaux ou créer des disques. Il s’appuie sur des plugins, à travers trois interfaces standard.</p>
+<p>CRI pour le container runtime, CNI pour le réseau des pods, CSI pour le stockage. Tout plugin qui respecte l’interface convient.</p>
+<p class="nt key"><b>Idée clé :</b> C’est comme une prise murale : Kubernetes définit la forme, et chaque fabricant fait sa propre fiche.</p></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>CRI : le container runtime</h3>
+<p>Container Runtime Interface. Le kubelet dit « crée ce conteneur » et le runtime le fait : containerd et CRI-O sont les plus courants.</p>
+<p>Sur le nœud, crictl parle directement au runtime via la CRI : ps, logs, images, inspect. Pratique quand kubectl ne peut pas aider.</p>
+<p class="nt good"><b>Bon à savoir :</b> Docker Engine ne parle pas directement la CRI ; depuis la 1.24, on utilise surtout containerd ou CRI-O.</p>
+<pre><code>crictl ps</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>CSI : les drivers de disque</h3>
+<p>Container Storage Interface. Chaque fournisseur de stockage (EBS sur AWS, Persistent Disk sur GCP, Ceph…) publie un driver CSI.</p>
+<p>La StorageClass indique le driver dans son champ provisioner, et le driver crée, attache et agrandit les disques.</p>
+
+<pre><code>kubectl get csidrivers</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>CNI : le réseau, encore</h3>
+<p>Container Network Interface, vue dans la leçon sur le réseau. Quand un pod naît, le runtime appelle le plugin CNI pour lui donner une IP et le relier au réseau.</p>
+<p>La configuration est dans /etc/cni/net.d ; les binaires dans /opt/cni/bin.</p>
+
+<pre><code>ls /etc/cni/net.d</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>CRD : apprendre un nouveau type à Kubernetes</h3>
+<p>Une CustomResourceDefinition ajoute un nouveau type à l’API, comme Database. Une fois appliquée, l’API server accepte les objets de ce type et kubectl les connaît.</p>
+<p>La CRD définit le nom, le groupe (comme loja.com/v1) et le schéma des champs.</p>
+
+<pre><code>kubectl apply -f database-crd.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Un objet du nouveau type</h3>
+<p>Vous créez maintenant une Database appelée loja-db avec replicas: 3 et storage: 20Gi. Elle est stockée dans etcd comme n’importe quel objet.</p>
+<p>Mais toute seule, il ne se passe rien : aucun pod ne naît. La CRD n’a fait qu’enseigner le format ; il manque quelqu’un qui sache agir.</p>
+<p class="nt warn"><b>Attention :</b> Une CRD sans contrôleur n’est qu’un formulaire archivé.</p>
+<pre><code>kubectl get databases</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Operator : l’expert automatisé</h3>
+<p>Un Operator est un contrôleur qui surveille les objets du nouveau type et fait le travail : il voit loja-db et crée un StatefulSet, des Services, des PVC, configure les réplicas et les sauvegardes.</p>
+<p>C’est la même boucle de réconciliation que les contrôleurs intégrés, avec le savoir d’un expert (un DBA, par exemple) écrit en code.</p>
+<p class="nt key"><b>Idée clé :</b> CRD + contrôleur = Operator. Vous déclarez « je veux une base avec 3 réplicas » et il s’occupe du reste.</p></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>Installer un operator</h3>
+<p>Les operators arrivent en général sous forme de charts Helm ou de manifestes prêts à l’emploi, qui installent ensemble les CRD et le pod de l’operator.</p>
+<p>Exemples courants : cert-manager (certificats TLS), Prometheus Operator (supervision), des operators de bases de données comme CloudNativePG.</p>
+
+<pre><code>helm install cert-manager jetstack/cert-manager -n cert-manager --create-namespace --set crds.enabled=true</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>Explorer les CRD du cluster</h3>
+<p>kubectl get crd liste les nouveaux types. kubectl api-resources affiche tous les types, intégrés ou personnalisés, avec nom court et groupe.</p>
+<p>kubectl explain fonctionne aussi avec les CRD qui ont un schéma : kubectl explain certificate.spec.</p>
+
+<pre><code>kubectl get crd | grep cert-manager</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Résumé</span>Résumé : comment Kubernetes grandit</h3>
+<p>Des interfaces standard permettent de changer de runtime, de réseau et de disque. Les CRD et les Operators font grandir l’API elle-même.</p>
+
+<table><thead><tr><th>Pièce</th><th>Rôle</th></tr></thead><tbody><tr><td>CRI</td><td>Exécuter les conteneurs</td></tr><tr><td>CNI</td><td>Réseau des pods</td></tr><tr><td>CSI</td><td>Disques</td></tr><tr><td>CRD</td><td>Nouveau type dans l’API</td></tr><tr><td>Operator</td><td>Contrôleur du nouveau type</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#extend-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/trouble/" rel="prev">Leçon précédente : Dépannage du cluster</a><a href="../../../fr/lecon/rbac/" rel="next">Leçon suivante : Sécurité et RBAC</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer et maintenir le cluster avec kubeadm — Kubernetes Visual</title>
+<meta name="description" content="De zéro à un cluster fonctionnel : préparer les machines, kubeadm init et join, mises à niveau, sauvegarde d’etcd, haute disponibilité et certificats. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/kubeadm/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/kubeadm/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Installer et maintenir le cluster avec kubeadm">
+<meta property="og:description" content="De zéro à un cluster fonctionnel : préparer les machines, kubeadm init et join, mises à niveau, sauvegarde d’etcd, haute disponibilité et certificats.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Installer et maintenir le cluster avec kubeadm">
+<meta name="twitter:description" content="De zéro à un cluster fonctionnel : préparer les machines, kubeadm init et join, mises à niveau, sauvegarde d’etcd, haute disponibilité et certificats.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Installer et maintenir le cluster avec kubeadm","description":"De zéro à un cluster fonctionnel : préparer les machines, kubeadm init et join, mises à niveau, sauvegarde d’etcd, haute disponibilité et certificats.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/kubeadm/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT15M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Administration du cluster · <a href="../../../licao/kubeadm/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/kubeadm/" hreflang="en" lang="en">English</a></p>
+<h1>Installer et maintenir le cluster avec kubeadm</h1>
+<p class="lede">De zéro à un cluster fonctionnel : préparer les machines, kubeadm init et join, mises à niveau, sauvegarde d’etcd, haute disponibilité et certificats.</p>
+<p class="chips"><span>15 min</span><span>Intermédiaire</span><span>13 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#kubeadm-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Préparer les nœuds pour Kubernetes</li><li>Créer le cluster avec kubeadm init et join</li><li>Utiliser le kubeconfig et les contextes</li><li>Mettre à niveau le cluster une version à la fois</li><li>Sauvegarder et restaurer etcd</li><li>Comprendre la HA et les certificats</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Préparer les machines</h3>
+<p>Avant Kubernetes, chaque machine a besoin d’un container runtime (containerd), des paquets kubeadm, kubelet et kubectl, et de quelques réglages Linux.</p>
+<p>Les réglages classiques : désactiver le swap, charger les modules overlay et br_netfilter, et mettre net.ipv4.ip_forward=1. Le kubelet tourne déjà, en attente d’ordres.</p>
+<p class="nt warn"><b>Attention :</b> Les versions de kubeadm, du kubelet et du plan de contrôle doivent être compatibles. Installez la même version mineure des trois.</p></section>
+<section class="st"><h3><span>Étape 2 · Solution</span>kubeadm init : le plan de contrôle est né</h3>
+<p>Sur le premier nœud, kubeadm init crée tout : les certificats dans /etc/kubernetes/pki, les manifestes des static pods (etcd, API server, scheduler, controller-manager) et le fichier admin.conf.</p>
+<p>À la fin, il affiche deux commandes : comment copier admin.conf vers ~/.kube/config et le kubeadm join que les workers utiliseront.</p>
+<p class="nt good"><b>Bon à savoir :</b> --pod-network-cidr définit la plage d’IP des pods. Elle doit correspondre au plugin réseau que vous allez installer.</p>
+<pre><code>kubeadm init --pod-network-cidr=10.244.0.0/16</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Problème</span>Nœud NotReady et CoreDNS bloqué</h3>
+<p>Juste après init, le nœud est NotReady et les pods CoreDNS restent Pending. Ce n’est pas une erreur : il manque le plugin réseau (CNI).</p>
+<p>Kubernetes n’est pas livré avec son propre réseau. Sans CNI, les pods n’ont pas d’IP et le nœud n’est pas considéré comme prêt.</p>
+</section>
+<section class="st"><h3><span>Étape 4 · Solution</span>Installer le plugin réseau</h3>
+<p>Vous appliquez un CNI, comme Calico, Cilium ou Flannel, en général avec un seul kubectl apply. Il fait tourner un pod sur chaque nœud.</p>
+<p>Une fois le réseau en place, le nœud passe à Ready et CoreDNS démarre.</p>
+
+<pre><code>kubectl apply -f calico.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Solution</span>kubeadm join : les workers arrivent</h3>
+<p>Sur chaque worker, la commande kubeadm join, avec l’adresse de l’API server, un jeton et le hash du certificat, fait entrer le nœud dans le cluster.</p>
+<p>Le jeton expire en 24 heures. Pour générer une nouvelle commande complète : kubeadm token create --print-join-command.</p>
+
+<pre><code>kubeadm token create --print-join-command</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>kubeconfig et contextes</h3>
+<p>Le fichier ~/.kube/config contient trois listes : clusters (adresses), users (identifiants) et contexts (quel utilisateur sur quel cluster et quel namespace).</p>
+<p>kubectl config get-contexts les liste, use-context en change, et set-context --current --namespace=app change le namespace par défaut.</p>
+<p class="nt warn"><b>Attention :</b> À l’examen, vérifiez toujours sur quel cluster ou nœud travailler avant de commencer une tâche. Se tromper de contexte est l’erreur la plus fréquente.</p>
+<pre><code>kubectl config use-context prod</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>Mise à niveau : une version mineure à la fois</h3>
+<p>On ne peut pas sauter de version : de 1.35 on passe à 1.36, puis 1.37. Le plan de contrôle d’abord, les workers ensuite.</p>
+<p>Sur le plan de contrôle : mettez à jour le paquet kubeadm, lancez kubeadm upgrade plan pour voir les options et kubeadm upgrade apply v1.36.0.</p>
+
+<pre><code>kubeadm upgrade plan</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Solution</span>Mettre à niveau les workers, un par un</h3>
+<p>Pour chaque worker : kubectl drain pour évacuer les pods, mettre à jour le paquet kubeadm, lancer kubeadm upgrade node, mettre à jour kubelet et kubectl, systemctl daemon-reload et redémarrer le kubelet.</p>
+<p>Enfin, kubectl uncordon remet le nœud au travail. Sur le plan de contrôle, même chose pour son kubelet : drain, mise à jour, redémarrage, uncordon.</p>
+<p class="nt key"><b>Idée clé :</b> L’ordre demandé à l’examen : drain → kubeadm → kubeadm upgrade → kubelet/kubectl → restart → uncordon.</p>
+<pre><code>kubeadm upgrade apply v1.36.0</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Solution</span>Sauvegarder etcd</h3>
+<p>etcd contient tout le cluster. Un snapshot enregistre tout dans un fichier : etcdctl snapshot save /opt/backup.db.</p>
+<p>etcdctl a besoin de l’adresse et des certificats : --endpoints=https://127.0.0.1:2379, --cacert, --cert et --key, qui sont dans /etc/kubernetes/pki/etcd. Le manifeste d’etcd indique les chemins.</p>
+<p class="nt warn"><b>Attention :</b> Sans les trois fichiers de certificat, etcdctl échoue avec une erreur de connexion. Copiez les chemins depuis /etc/kubernetes/manifests/etcd.yaml.</p>
+<pre><code>ETCDCTL_API=3 etcdctl snapshot save /opt/backup.db</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Solution</span>Restaurer etcd</h3>
+<p>etcdctl snapshot restore crée un nouveau dossier de données à partir du fichier, avec --data-dir /var/lib/etcd-restore.</p>
+<p>Modifiez ensuite le manifeste d’etcd pour que son volume hostPath pointe vers le nouveau dossier. Le kubelet redémarre etcd avec les données restaurées.</p>
+<p class="nt good"><b>Bon à savoir :</b> Dans les versions récentes d’etcd, la restauration se fait avec etcdutl. L’idée est la même : un nouveau dossier, vers lequel pointe le manifeste.</p>
+<pre><code>etcdctl snapshot restore /opt/backup.db --data-dir /var/lib/etcd-restore</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Concept</span>Un plan de contrôle hautement disponible</h3>
+<p>Avec un seul plan de contrôle, perdre cette machine laisse le cluster sans gestion. En production, on en utilise 3 (ou 5) derrière un répartiteur de charge sur le port 6443.</p>
+<p>etcd peut être empilé (stacked, un sur chaque plan de contrôle) ou externe, sur ses propres machines. Toujours en nombre impair, à cause du consensus.</p>
+<p class="nt good"><b>Bon à savoir :</b> Avec kubeadm : init avec --control-plane-endpoint pointant vers le répartiteur, et join --control-plane sur les autres.</p></section>
+<section class="st"><h3><span>Étape 12 · Concept</span>Les certificats du cluster</h3>
+<p>kubeadm crée des certificats valables 1 an. kubeadm certs check-expiration affiche les dates et kubeadm certs renew all les renouvelle ; une mise à niveau les renouvelle aussi.</p>
+<p>Pour donner accès à une personne, celle-ci génère une clé et un CertificateSigningRequest ; un admin l’approuve avec kubectl certificate approve.</p>
+<p class="nt warn"><b>Attention :</b> Un certificat expiré coupe l’accès au cluster d’un seul coup. Surveillez les dates.</p>
+<pre><code>kubeadm certs check-expiration</code></pre></section>
+<section class="st"><h3><span>Étape 13 · Résumé</span>Résumé : le cycle de vie du cluster</h3>
+<p>Préparer, init, CNI, join ; puis entretenir : mettre à niveau version par version, sauvegarder etcd et garder les certificats à jour.</p>
+
+<table><thead><tr><th>Tâche</th><th>Commande</th></tr></thead><tbody><tr><td>Créer</td><td>kubeadm init</td></tr><tr><td>Ajouter un nœud</td><td>kubeadm join</td></tr><tr><td>Mettre à niveau</td><td>kubeadm upgrade plan/apply/node</td></tr><tr><td>Sauvegarder</td><td>etcdctl snapshot save</td></tr><tr><td>Restaurer</td><td>etcdctl snapshot restore</td></tr><tr><td>Certificats</td><td>kubeadm certs check-expiration</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#kubeadm-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/observ/" rel="prev">Leçon précédente : Observabilité et débogage</a><a href="../../../fr/lecon/trouble/" rel="next">Leçon suivante : Dépannage du cluster</a></nav>
+</main>
+</body>
+</html>

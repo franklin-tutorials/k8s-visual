@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sécurité et RBAC — Kubernetes Visual</title>
+<meta name="description" content="Qui peut faire quoi dans le cluster : utilisateurs, ServiceAccounts, Roles, ClusterRoles et leurs liaisons. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/rbac/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/rbac/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Sécurité et RBAC">
+<meta property="og:description" content="Qui peut faire quoi dans le cluster : utilisateurs, ServiceAccounts, Roles, ClusterRoles et leurs liaisons.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sécurité et RBAC">
+<meta name="twitter:description" content="Qui peut faire quoi dans le cluster : utilisateurs, ServiceAccounts, Roles, ClusterRoles et leurs liaisons.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sécurité et RBAC","description":"Qui peut faire quoi dans le cluster : utilisateurs, ServiceAccounts, Roles, ClusterRoles et leurs liaisons.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/rbac/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT13M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Sécurité et vue d’ensemble · <a href="../../../licao/rbac/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/rbac/" hreflang="en" lang="en">English</a></p>
+<h1>Sécurité et RBAC</h1>
+<p class="lede">Qui peut faire quoi dans le cluster : utilisateurs, ServiceAccounts, Roles, ClusterRoles et leurs liaisons.</p>
+<p class="chips"><span>13 min</span><span>Intermédiaire</span><span>12 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#rbac-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Voir pourquoi tout le monde admin est dangereux</li><li>Comprendre authentification, autorisation et admission</li><li>Créer un Role et un RoleBinding</li><li>Savoir quand utiliser ClusterRole et ClusterRoleBinding</li><li>Donner des permissions aux pods avec les ServiceAccounts</li><li>Protéger les Secrets</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Au début, tout le monde est admin</h3>
+<p>La boutique a maintenant deux espaces dans le cluster, séparés par des namespaces : « loja » (le site) et « financeiro » (les paiements). Un namespace est comme un dossier : il regroupe les ressources d’une équipe.</p>
+<p>Pour simplifier, la développeuse Ana et le robot de déploiement (ci-bot) ont reçu cluster-admin : ils peuvent lire, modifier et supprimer n’importe quoi dans n’importe quel namespace.</p>
+<p class="nt good"><b>Bon à savoir :</b> À eux seuls, les namespaces ne protègent rien. Ils organisent ; c’est le RBAC qui protège.</p>
+<pre><code>kubectl get clusterrolebindings</code></pre></section>
+<section class="st"><h3><span>Étape 2 · Problème</span>Une commande au mauvais endroit</h3>
+<p>Ana voulait nettoyer des pods de test dans son namespace, mais son terminal pointait sur « financeiro ». Un kubectl delete pods --all, et les paiements sont tombés.</p>
+<p>Personne n’a agi de mauvaise foi. Le problème, c’était l’accès : elle pouvait faire une chose que son travail n’exigeait pas.</p>
+<p class="nt warn"><b>Attention :</b> Trop de permissions transforme la moindre faute de frappe, ou un mot de passe qui fuite, en incident grave.</p>
+<pre><code>kubectl delete pods --all -n financeiro</code></pre></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>Chaque demande passe par 3 portes</h3>
+<p>Chaque demande à l’API server traverse trois étapes, dans l’ordre. Authentification : qui êtes-vous ? (certificat, jeton ou connexion d’entreprise via OIDC). Autorisation : avez-vous le droit de faire cela ? (c’est là qu’intervient le RBAC).</p>
+<p>Admission : la demande respecte-t-elle les règles du cluster ? Les admission controllers peuvent la refuser (par exemple, un pod sans limites de ressources) ou l’ajuster avant l’enregistrement.</p>
+<p class="nt key"><b>Idée clé :</b> Échec à la première porte : 401 Unauthorized. Première porte franchie mais arrêt à la deuxième : 403 Forbidden.</p></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Qui demande : utilisateurs, groupes et ServiceAccounts</h3>
+<p>Kubernetes n’a pas de liste de personnes. Un utilisateur (comme « ana ») et ses groupes (comme « devs ») viennent de l’extérieur : du certificat ou du fournisseur d’identité.</p>
+<p>Les programmes qui tournent dans le cluster utilisent plutôt des ServiceAccounts : des identités créées par Kubernetes lui-même, une ou plusieurs par namespace, pour les robots et les pods.</p>
+<p class="nt good"><b>Bon à savoir :</b> Ces trois types s’appellent des sujets (subjects). Toute permission RBAC est donnée à un sujet.</p></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Role : la liste de ce qui est permis</h3>
+<p>Un Role est une liste de règles dans un namespace. Chaque règle dit quelles ressources (pods, services, secrets…) et quels verbes (get, list, watch, create, update, patch, delete).</p>
+<p>Ici, le Role « leitor-pods » du namespace loja autorise seulement get, list et watch sur les pods. Il ne s’applique encore à personne : ce n’est que la liste.</p>
+<p class="nt key"><b>Idée clé :</b> Le RBAC ne fait qu’ajouter des permissions. Il n’existe pas de règle « interdire » : ce qui ne figure dans aucun Role est interdit.</p>
+<pre><code>kubectl create role leitor-pods --verb=get,list,watch --resource=pods -n loja</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>RoleBinding : remettre la liste à quelqu’un</h3>
+<p>Un RoleBinding relie un Role à un ou plusieurs sujets. C’est comme remettre le bon badge à la bonne personne.</p>
+<p>Le RoleBinding « ana-leitora » dit : l’utilisatrice ana reçoit le Role leitor-pods dans le namespace loja. Maintenant, la règle s’applique.</p>
+
+<pre><code>kubectl create rolebinding ana-leitora --role=leitor-pods --user=ana -n loja</code></pre></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Autorisé ici, pas là-bas</h3>
+<p>Ana liste les pods de la boutique : ça marche. Elle essaie de supprimer un pod dans financeiro : l’API server répond 403 Forbidden, et il ne se passe rien.</p>
+<p>Pour vérifier sans risque, utilisez kubectl auth can-i. Avec --as, un admin peut tester les permissions de quelqu’un d’autre.</p>
+<p class="nt good"><b>Bon à savoir :</b> Le principe du moindre privilège : chacun reçoit seulement ce que son travail exige, et rien de plus.</p>
+<pre><code>kubectl auth can-i delete pods -n financeiro --as ana</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>ClusterRole : des règles pour tout le cluster</h3>
+<p>Certaines choses ne vivent dans aucun namespace, comme les nœuds et les PersistentVolumes. D’autres fois, quelqu’un doit lire tous les namespaces. Le ClusterRole sert à cela.</p>
+<p>Prometheus (la supervision) doit tout lire. Un ClusterRoleBinding relie le ClusterRole « view » à son ServiceAccount, dans tout le cluster.</p>
+<p class="nt warn"><b>Attention :</b> Un ClusterRoleBinding vers cluster-admin est le passe-partout du cluster. Vérifiez régulièrement qui en possède un.</p>
+<pre><code>kubectl create clusterrolebinding monitor-view --clusterrole=view --serviceaccount=monitoring:prometheus</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>Un ClusterRole, plusieurs namespaces</h3>
+<p>Une astuce utile : un RoleBinding peut pointer vers un ClusterRole. Les règles du ClusterRole ne s’appliquent alors que dans le namespace de ce RoleBinding.</p>
+<p>Vous écrivez ainsi la liste une seule fois (le ClusterRole « view ») et la distribuez par namespace, avec un RoleBinding dans chacun.</p>
+
+<table><thead><tr><th>Liaison</th><th>Pointe vers</th><th>S’applique à</th></tr></thead><tbody><tr><td>RoleBinding</td><td>Role</td><td>1 namespace</td></tr><tr><td>RoleBinding</td><td>ClusterRole</td><td>1 namespace</td></tr><tr><td>ClusterRoleBinding</td><td>ClusterRole</td><td>Tout le cluster</td></tr></tbody></table></section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Les pods aussi ont une identité</h3>
+<p>Chaque pod tourne avec un ServiceAccount. Si vous n’en choisissez pas, il utilise le « default » du namespace, qui n’a pas de permissions RBAC particulières.</p>
+<p>Quand une app doit parler à l’API server (un operator, un outil de déploiement), créez-lui son propre ServiceAccount, donnez-lui un petit Role et indiquez-le dans le pod avec serviceAccountName.</p>
+<p class="nt good"><b>Bon à savoir :</b> Si le pod ne parle pas à l’API server, mettez automountServiceAccountToken: false. Moins d’identifiants dans le conteneur, c’est moins de risques s’il est compromis.</p></section>
+<section class="st"><h3><span>Étape 11 · Compromis</span>Compromis : attention aux Secrets</h3>
+<p>Les Secrets contiennent des mots de passe et des clés. Mais par défaut leur contenu n’est qu’en base64, un encodage et non un chiffrement : qui lit le Secret lit le mot de passe.</p>
+<p>La permission get ou list sur les secrets revient donc à posséder les mots de passe. Et quiconque peut créer des pods dans un namespace peut monter n’importe lequel de ses Secrets dans un pod.</p>
+<p class="nt warn"><b>Attention :</b> Activez le chiffrement au repos dans etcd, ne donnez pas list/get sur les secrets sans nécessité, et retenez que le ClusterRole « view » exclut volontairement les Secrets.</p>
+<pre><code>kubectl auth can-i get secrets -n financeiro --as ana</code></pre></section>
+<section class="st"><h3><span>Étape 12 · Résumé</span>Résumé : les pièces du RBAC</h3>
+<p>Construisez les permissions en partant de zéro : le minimum nécessaire, par namespace, revu régulièrement.</p>
+<p class="nt good"><b>Bon à savoir :</b> À l’examen : kubectl create role, create rolebinding et auth can-i --as résolvent la plupart des tâches RBAC sans écrire de YAML à la main.</p>
+<table><thead><tr><th>Objet</th><th>Ce que c’est</th><th>Portée</th></tr></thead><tbody><tr><td>Role</td><td>Liste de règles</td><td>1 namespace</td></tr><tr><td>ClusterRole</td><td>Liste de règles</td><td>Tout le cluster</td></tr><tr><td>RoleBinding</td><td>Relie des règles à quelqu’un</td><td>1 namespace</td></tr><tr><td>ClusterRoleBinding</td><td>Relie des règles à quelqu’un</td><td>Tout le cluster</td></tr><tr><td>ServiceAccount</td><td>Identité pour les programmes</td><td>1 namespace</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#rbac-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/extend/" rel="prev">Leçon précédente : Extensions : CRI, CNI, CSI, CRD et Operators</a><a href="../../../fr/lecon/tudo/" rel="next">Leçon suivante : Tout rassembler</a></nav>
+</main>
+</body>
+</html>

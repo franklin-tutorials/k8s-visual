@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomie d’un cluster — Kubernetes Visual</title>
+<meta name="description" content="Qui décide où tout s’exécute ? Visite guidée de l’accueil et de la cuisine du cluster. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/cluster/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/cluster/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Anatomie d’un cluster">
+<meta property="og:description" content="Qui décide où tout s’exécute ? Visite guidée de l’accueil et de la cuisine du cluster.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anatomie d’un cluster">
+<meta name="twitter:description" content="Qui décide où tout s’exécute ? Visite guidée de l’accueil et de la cuisine du cluster.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Anatomie d’un cluster","description":"Qui décide où tout s’exécute ? Visite guidée de l’accueil et de la cuisine du cluster.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/cluster/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT10M","educationalLevel":"Débutant","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Fondamentaux · <a href="../../../licao/cluster/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/cluster/" hreflang="en" lang="en">English</a></p>
+<h1>Anatomie d’un cluster</h1>
+<p class="lede">Qui décide où tout s’exécute ? Visite guidée de l’accueil et de la cuisine du cluster.</p>
+<p class="chips"><span>10 min</span><span>Débutant</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#cluster-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Savoir ce que sont un cluster et un nœud</li><li>Distinguer le plan de contrôle des nœuds</li><li>Découvrir l’API server, etcd, le scheduler et les contrôleurs</li><li>Savoir ce qui tourne dans chaque nœud</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Concept</span>Un cluster est une équipe de machines</h3>
+<p>Un cluster est un groupe d’ordinateurs qui travaillent comme s’ils n’en formaient qu’un. Chaque ordinateur du groupe est un nœud (node).</p>
+<p>Vos conteneurs tournent dans des pods (la prochaine leçon les détaille), et les pods sont répartis sur les nœuds. Peu importe sur quelle machine se trouve chacun : le cluster s’en charge.</p>
+<p class="nt key"><b>Idée clé :</b> Vous ne parlez plus aux serveurs un par un. Vous parlez au cluster, et il répartit le travail.</p>
+<pre><code>kubectl get nodes</code></pre></section>
+<section class="st"><h3><span>Étape 2 · Concept</span>L’accueil et la cuisine</h3>
+<p>Imaginez un restaurant. En cuisine, les cuisiniers préparent les plats. À l’accueil, quelqu’un prend les commandes, note tout et décide qui fait quoi.</p>
+<p>Un cluster fonctionne pareil : les nœuds sont la cuisine, là où les applications tournent vraiment. Le plan de contrôle est l’accueil : il ne cuisine rien, il prend seulement les décisions.</p>
+<p class="nt good"><b>Bon à savoir :</b> Avec des services cloud comme EKS (Amazon), GKE (Google) et AKS (Microsoft), le fournisseur gère l’accueil pour vous. Vous ne voyez, et surtout ne gérez, que les nœuds.</p></section>
+<section class="st"><h3><span>Étape 3 · Concept</span>API server : le comptoir des commandes</h3>
+<p>Toute demande au cluster passe par un comptoir unique : l’API server. Quand vous tapez une commande dans kubectl, l’outil en ligne de commande de Kubernetes, il envoie une demande à ce comptoir.</p>
+<p>Les autres composants ne se parlent pas directement non plus : tous lisent et écrivent en passant par le comptoir. Il y a ainsi une seule source de vérité et un seul endroit où vérifier les permissions.</p>
+<p class="nt key"><b>Idée clé :</b> kubectl est la carte sur laquelle vous commandez ; l’API server est le comptoir qui prend la commande, vérifie que vous en avez le droit et la note.</p>
+<pre><code>kubectl get pods</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>etcd : le carnet de l’accueil</h3>
+<p>Tout ce que le comptoir accepte est écrit dans un carnet appelé etcd : quelles apps existent, combien de copies de chacune, quels réglages. C’est la mémoire du cluster.</p>
+<p>Pour ne jamais perdre de notes, etcd garde des copies sur 3 ou 5 machines et ne confirme une écriture que lorsque la majorité est d’accord. C’est ce qu’on appelle le consensus.</p>
+<p class="nt warn"><b>Attention :</b> Si etcd est perdu sans sauvegarde, le cluster oublie tout ce qui devait tourner. Le sauvegarder est obligatoire pour qui gère son propre plan de contrôle.</p></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Scheduler : celui qui répartit les postes</h3>
+<p>Un nouveau pod est arrivé et personne n’a dit où il devait tourner. C’est le scheduler (l’ordonnanceur) qui décide.</p>
+<p>Il procède en deux temps. D’abord il écarte les nœuds qui ne conviennent pas : mémoire insuffisante, matériel manquant, règle bloquante. Puis il note ceux qui restent et prend le meilleur, comme un gérant qui confie la tâche au cuisinier le moins occupé.</p>
+<p class="nt good"><b>Bon à savoir :</b> Le scheduler ne fait que décider et noter sa décision. C’est le nœud choisi qui démarre réellement le pod.</p>
+<pre><code>kubectl get pods -o wide</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Contrôleurs : l’inspecteur qui ne dort jamais</h3>
+<p>Les contrôleurs sont un ensemble de petits inspecteurs. Chacun surveille un type d’objet et compare ce qui devrait exister avec ce qui existe vraiment.</p>
+<p>Si le carnet dit « je veux 4 pods d’API » et qu’il n’y en a que 2, l’inspecteur en crée 2 de plus. S’il y en avait 5, il en supprimerait 1. Cette boucle (regarder, comparer, corriger) s’appelle la réconciliation.</p>
+<p class="nt key"><b>Idée clé :</b> Désiré différent du réel : le contrôleur agit. Désiré égal au réel : il ne se passe rien. La boucle tourne en permanence, sans fin.</p></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>kubelet : le chef d’équipe de chaque machine</h3>
+<p>Chaque nœud a un chef d’équipe appelé kubelet. Il demande à l’API server quels pods doivent tourner sur sa machine et s’assure qu’ils sont démarrés.</p>
+<p>Il fait aussi des contrôles de santé : régulièrement, il « tapote » chaque conteneur pour voir s’il est vivant et s’il répond. S’il ne répond pas, il le redémarre.</p>
+<p class="nt good"><b>Bon à savoir :</b> Les anneaux verts du diagramme sont des contrôles de santé : de petites questions « tout va bien ? ».</p>
+<pre><code>kubectl describe node node-1</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>Container runtime : qui démarre les conteneurs</h3>
+<p>Pour démarrer un conteneur, le nœud a besoin de l’image, la recette. Il la télécharge depuis un registre (registry) : un entrepôt d’images comme Docker Hub ou celui de votre entreprise.</p>
+<p>Le gros du travail, télécharger et exécuter, revient au container runtime, en général containerd. Le kubelet se contente de donner l’ordre.</p>
+<p class="nt warn"><b>Attention :</b> Télécharger une grosse image peut prendre des dizaines de secondes. Des images légères rendent le cluster plus réactif.</p></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>Chaque pod a sa propre adresse</h3>
+<p>Chaque pod reçoit sa propre adresse IP, comme un numéro de poste interne. Un pod peut en appeler un autre sur n’importe quel nœud, sans savoir sur quelle machine il se trouve.</p>
+<p>Le réseau du cluster installe cette plomberie, avec l’aide de kube-proxy sur chaque nœud. Pour vous, c’est comme si tous les pods étaient dans la même pièce.</p>
+<p class="nt key"><b>Idée clé :</b> L’adresse d’un pod change quand il est recréé. Dans la leçon sur les Services, vous verrez comment un nom fixe règle le problème.</p></section>
+<section class="st"><h3><span>Étape 10 · Compromis</span>Compromis : et si l’accueil tombe ?</h3>
+<p>L’API server s’est arrêté. Curieusement, la boutique reste en ligne : les pods déjà lancés continuent de servir, car les nœuds n’ont pas besoin de l’accueil pour faire leur travail.</p>
+<p>Mais personne ne peut rien changer : impossible de mettre à jour, de monter en charge ou de remplacer un pod qui meurt. C’est pourquoi, en production, le plan de contrôle tourne en 3 exemplaires.</p>
+<p class="nt warn"><b>Attention :</b> Une panne du plan de contrôle ne fait pas tomber l’app tout de suite, mais elle laisse le cluster sans personne pour réparer les problèmes.</p></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : qui fait quoi</h3>
+<p>L’accueil décide, la cuisine exécute, et toute conversation passe par le comptoir.</p>
+<p class="nt good"><b>Bon à savoir :</b> Avec un Kubernetes managé, vous toucherez rarement au plan de contrôle. Mais savoir qui fait quoi aide beaucoup à trouver l’origine d’un problème.</p>
+<table><thead><tr><th>Pièce</th><th>Où elle vit</th><th>Ce qu’elle fait</th></tr></thead><tbody><tr><td>API server</td><td>Plan de contrôle</td><td>Reçoit et vérifie chaque demande</td></tr><tr><td>etcd</td><td>Plan de contrôle</td><td>Garde l’état du cluster</td></tr><tr><td>scheduler</td><td>Plan de contrôle</td><td>Choisit un nœud pour chaque pod</td></tr><tr><td>contrôleurs</td><td>Plan de contrôle</td><td>Corrigent désiré vs réel</td></tr><tr><td>kubelet</td><td>Chaque nœud</td><td>Démarre et surveille les pods</td></tr><tr><td>runtime</td><td>Chaque nœud</td><td>Télécharge les images, lance les conteneurs</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#cluster-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/intro/" rel="prev">Leçon précédente : Pourquoi Kubernetes ?</a><a href="../../../fr/lecon/images/" rel="next">Leçon suivante : Images de conteneurs</a></nav>
+</main>
+</body>
+</html>

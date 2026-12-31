@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service et Ingress — Kubernetes Visual</title>
+<meta name="description" content="Les pods changent d’adresse sans arrêt. Comment le site trouve-t-il l’API, et comment internet trouve-t-il la boutique ? Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/service/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/service/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Service et Ingress">
+<meta property="og:description" content="Les pods changent d’adresse sans arrêt. Comment le site trouve-t-il l’API, et comment internet trouve-t-il la boutique ?">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Service et Ingress">
+<meta name="twitter:description" content="Les pods changent d’adresse sans arrêt. Comment le site trouve-t-il l’API, et comment internet trouve-t-il la boutique ?">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Service et Ingress","description":"Les pods changent d’adresse sans arrêt. Comment le site trouve-t-il l’API, et comment internet trouve-t-il la boutique ?","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/service/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT11M","educationalLevel":"Débutant","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Faire tourner des apps · <a href="../../../licao/service/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/service/" hreflang="en" lang="en">English</a></p>
+<h1>Service et Ingress</h1>
+<p class="lede">Les pods changent d’adresse sans arrêt. Comment le site trouve-t-il l’API, et comment internet trouve-t-il la boutique ?</p>
+<p class="chips"><span>11 min</span><span>Débutant</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#service-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre pourquoi on n’utilise pas l’adresse d’un pod</li><li>Utiliser un Service comme nom fixe</li><li>Voir le Service éviter les pods malades</li><li>Ouvrir l’app à internet avec un Ingress</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Le site parle à l’API</h3>
+<p>Quand quelqu’un ouvre la boutique, le pod du site (web) demande à l’API la liste des produits et les prix. Il y a en ce moment 3 pods d’API répartis sur les nœuds.</p>
+<p>Pour l’instant, le site est configuré avec l’adresse IP de chaque pod d’API, notée à la main.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Problème</span>Les adresses changent</h3>
+<p>Un pod d’API a été recréé et a reçu une nouvelle adresse : c’était 10.1.2.7, c’est maintenant 10.1.2.9. Le site continue d’appeler l’ancien numéro, et des requêtes se perdent.</p>
+<p>Vous vous souvenez de la leçon précédente ? Les pods sont jetables. Tout ce qui dépend de l’IP d’un pod casse au premier remplacement.</p>
+<p class="nt warn"><b>Attention :</b> Noter l’IP d’un pod, c’est comme noter le numéro de poste d’un intérimaire : la semaine suivante, quelqu’un d’autre répond, ou personne.</p></section>
+<section class="st"><h3><span>Étape 3 · Solution</span>Service : un nom qui ne change pas</h3>
+<p>Un Service donne aux pods un nom fixe, comme « api », et une adresse qui ne change jamais. Le site appelle désormais http://api sans avoir à savoir quels pods sont derrière.</p>
+<p>C’est comme le numéro d’un centre d’appels : vous composez toujours le même, et le standard vous passe quelqu’un de disponible.</p>
+<p class="nt key"><b>Idée clé :</b> Le Service est stable ; les pods derrière lui changent sans arrêt. Celui qui appelle le Service ne s’en aperçoit même pas.</p>
+<pre><code>kubectl expose deployment api --port=80</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Étiquettes : comment le Service trouve les pods</h3>
+<p>Chaque pod porte des étiquettes appelées labels, comme app=api ou app=web. Le Service a un filtre, le selector, qui dit : « je veux tous les pods avec app=api ».</p>
+<p>Un nouveau pod avec la bonne étiquette entre seul dans la liste. Un pod qui meurt en sort seul. Cette liste vit dans des objets EndpointSlice (l’ancien objet Endpoints est déprécié depuis la v1.33).</p>
+<p class="nt good"><b>Bon à savoir :</b> Les labels sont la colle de Kubernetes : Services, Deployments et beaucoup d’outils retrouvent les objets par étiquette, pas par nom.</p></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>Le Service répartit le travail</h3>
+<p>Chaque requête vers http://api va à l’un des pods de la liste. En moyenne, chaque pod reçoit un tiers du travail et tous affichent un CPU proche, autour de 34 %.</p>
+<p>C’est la répartition de charge (load balancing) : distribuer les requêtes pour que personne ne soit débordé pendant qu’un autre se tourne les pouces.</p>
+</section>
+<section class="st"><h3><span>Étape 6 · Problème</span>Un pod tombe malade</h3>
+<p>L’un des pods a perdu sa connexion à la base de données. Il tourne, mais répond par des erreurs. Le kubelet fait un contrôle de santé appelé readiness probe (« es-tu prêt à servir ? ») et reçoit un non.</p>
+<p>En attendant, certaines requêtes arrivent encore sur ce pod et échouent.</p>
+<p class="nt warn"><b>Attention :</b> Un pod qui tourne n’est pas forcément un pod en bonne santé. Sans readiness probe, Kubernetes ne voit pas la différence.</p></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Les pods malades quittent la liste</h3>
+<p>Dès que la readiness probe échoue, le pod est retiré des endpoints du Service. Plus personne ne lui envoie de requêtes.</p>
+<p>Les deux autres pods reprennent le travail (le CPU monte à 50 %). Quand le pod malade se rétablit et réussit la sonde, il revient seul dans la liste.</p>
+
+<pre><code>kubectl get endpointslices -l kubernetes.io/service-name=api</code></pre></section>
+<section class="st"><h3><span>Étape 8 · Problème</span>Et les gens hors du cluster ?</h3>
+<p>Le Service que nous avons créé est un ClusterIP : son adresse ne fonctionne qu’à l’intérieur du cluster. Pour vos clients, sur internet, la boutique n’existe tout simplement pas.</p>
+<p>Il nous faut une porte d’entrée publique.</p>
+</section>
+<section class="st"><h3><span>Étape 9 · Solution</span>Ingress : l’accueil de l’immeuble</h3>
+<p>Un Ingress est la réception du cluster. Il reçoit le trafic d’internet sur une adresse publique et le transmet au bon Service.</p>
+<p>Derrière lui tourne un programme appelé Ingress Controller, comme NGINX ou Traefik, qui fait le vrai travail.</p>
+<p class="nt good"><b>Bon à savoir :</b> Kubernetes fait évoluer l’Ingress vers la Gateway API, plus moderne et plus souple. L’idée est la même : une porte d’entrée avec des règles.</p>
+<pre><code>kubectl get ingress</code></pre></section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Une adresse, plusieurs destinations</h3>
+<p>La réception lit l’adresse de chaque visiteur et décide où l’envoyer : loja.com/ va au Service web (les pages) ; loja.com/api va au Service api (les données).</p>
+<p>Elle s’occupe aussi du cadenas du navigateur : le certificat HTTPS qui garde la connexion chiffrée.</p>
+<p class="nt key"><b>Idée clé :</b> Une seule adresse publique sert tout le site. Pour ajouter une section, il suffit d’ajouter une règle à l’Ingress.</p></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : les façons d’exposer une app</h3>
+<p>En pratique : ClusterIP pour les échanges internes et Ingress pour tout ce qui vient d’internet.</p>
+
+<table><thead><tr><th>Type</th><th>Qui y accède</th><th>Usage typique</th></tr></thead><tbody><tr><td>ClusterIP</td><td>L’intérieur du cluster</td><td>API interne, base de données</td></tr><tr><td>NodePort</td><td>Port fixe sur chaque nœud</td><td>Tests</td></tr><tr><td>LoadBalancer</td><td>Internet, via le cloud</td><td>Un service, une IP</td></tr><tr><td>Ingress</td><td>Internet, selon des règles</td><td>Sites et API HTTP</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#service-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/storage/" rel="prev">Leçon précédente : Stockage : volumes, PV, PVC et StorageClass</a><a href="../../../fr/lecon/network/" rel="next">Leçon suivante : Réseau du cluster : CNI, Services et CoreDNS</a></nav>
+</main>
+</body>
+</html>

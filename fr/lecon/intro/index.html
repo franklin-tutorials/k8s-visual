@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pourquoi Kubernetes ? — Kubernetes Visual</title>
+<meta name="description" content="D’une boutique sur un seul serveur à un cluster qui prend soin de lui-même : l’histoire qui explique pourquoi Kubernetes existe. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/intro/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/intro/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Pourquoi Kubernetes ?">
+<meta property="og:description" content="D’une boutique sur un seul serveur à un cluster qui prend soin de lui-même : l’histoire qui explique pourquoi Kubernetes existe.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pourquoi Kubernetes ?">
+<meta name="twitter:description" content="D’une boutique sur un seul serveur à un cluster qui prend soin de lui-même : l’histoire qui explique pourquoi Kubernetes existe.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pourquoi Kubernetes ?","description":"D’une boutique sur un seul serveur à un cluster qui prend soin de lui-même : l’histoire qui explique pourquoi Kubernetes existe.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/intro/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT9M","educationalLevel":"Débutant","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Fondamentaux · <a href="../../../licao/intro/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/intro/" hreflang="en" lang="en">English</a></p>
+<h1>Pourquoi Kubernetes ?</h1>
+<p class="lede">D’une boutique sur un seul serveur à un cluster qui prend soin de lui-même : l’histoire qui explique pourquoi Kubernetes existe.</p>
+<p class="chips"><span>9 min</span><span>Débutant</span><span>11 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#intro-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre ce que sont un serveur et une requête</li><li>Savoir ce qu’est un conteneur et pourquoi il existe</li><li>Voir pourquoi dépendre d’un seul serveur est risqué</li><li>Comprendre ce que fait un orchestrateur comme Kubernetes</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Tout commence par un serveur</h3>
+<p>Vous tenez une boutique en ligne. Elle vit sur un serveur : un ordinateur sans écran, allumé 24 heures sur 24 dans un centre de données, qui attend les visiteurs.</p>
+<p>Chaque fois que quelqu’un ouvre une page, ajoute un produit au panier ou paie, son téléphone envoie un message au serveur et reçoit une réponse. Ce message s’appelle une requête.</p>
+<p class="nt key"><b>Idée clé :</b> Un serveur n’est qu’un ordinateur consacré à répondre à des requêtes. Plus la boutique a de visiteurs, plus il doit traiter de requêtes par seconde.</p></section>
+<section class="st"><h3><span>Étape 2 · Problème</span>« Mais ça marche sur ma machine ! »</h3>
+<p>Pour mettre la boutique en ligne, vous copiez le code sur le serveur et installez tout ce dont il a besoin : le langage de programmation, les bibliothèques, les réglages.</p>
+<p>Mais le serveur n’est pas identique à votre portable. Il a une autre version du langage et d’autres bibliothèques, installées par d’autres systèmes. La boutique plante de temps en temps, et personne ne sait dire pourquoi.</p>
+<p class="nt warn"><b>Attention :</b> Installer des programmes directement sur le serveur crée un désordre difficile à reproduire : chaque machine finit par être un peu différente de la voisine.</p></section>
+<section class="st"><h3><span>Étape 3 · Solution</span>Le conteneur : la lunch box de l’app</h3>
+<p>La solution est d’emballer la boutique avec tout ce dont elle a besoin, comme une lunch box livrée avec le repas et la fourchette. Ce paquet s’appelle un conteneur.</p>
+<p>On construit d’abord une image : la recette surgelée de la lunch box (ici, loja/app:1.0). Ensuite, n’importe quel serveur peut « réchauffer » cette image et lancer un conteneur identique à celui que vous avez testé.</p>
+<p class="nt good"><b>Bon à savoir :</b> Le nom vient des conteneurs maritimes : le port n’a pas besoin de savoir ce qu’il y a dedans, seulement comment empiler la boîte. Le serveur non plus n’a pas besoin de connaître le contenu.</p>
+<pre><code>docker run -d -p 80:8080 loja/app:1.0</code></pre></section>
+<section class="st"><h3><span>Étape 4 · Concept</span>Plusieurs conteneurs sur un serveur</h3>
+<p>Avec les conteneurs, vous découpez la boutique en parties : le site (web), l’API qui fait les calculs, la base de données (db) et une file d’attente qui envoie les e-mails sans ralentir le reste.</p>
+<p>Chaque conteneur est isolé : il a ses propres fichiers et ne se dispute pas avec ses voisins. Et il est léger : il démarre en quelques secondes, car il partage le système d’exploitation du serveur.</p>
+<p class="nt key"><b>Idée clé :</b> Un conteneur n’est pas une machine virtuelle. Une machine virtuelle imite un ordinateur entier ; un conteneur n’est qu’un programme isolé. C’est pourquoi des dizaines tiennent sur un même serveur.</p></section>
+<section class="st"><h3><span>Étape 5 · Problème</span>Puis la boutique fait le buzz</h3>
+<p>Une influenceuse parle de votre boutique et les visites passent de 100 à 12 000. Le serveur commence à transpirer : le CPU, le « cerveau » qui calcule, dépasse 90 %.</p>
+<p>Les requêtes font la queue, les pages ralentissent, et certaines abandonnent en route.</p>
+<p class="nt warn"><b>Attention :</b> Voilà à quoi ressemble une surcharge : CPU proche de 100 %, files qui s’allongent, lenteur et, pour finir, des erreurs.</p></section>
+<section class="st"><h3><span>Étape 6 · Problème</span>…et le serveur tombe</h3>
+<p>Sous la pression, le disque se remplit et le serveur se fige. Tous les conteneurs tombent avec lui, puisqu’ils vivaient sur la même machine. La boutique est hors ligne.</p>
+<p>Quelqu’un doit s’en apercevoir, se connecter au serveur, libérer de l’espace et tout relancer dans le bon ordre. En général à 3 h du matin, téléphone hurlant.</p>
+<p class="nt warn"><b>Attention :</b> Quand une seule pièce peut faire tomber tout le système, c’est un point de défaillance unique. Le remède : avoir plus d’un exemplaire de chaque chose.</p></section>
+<section class="st"><h3><span>Étape 7 · Solution</span>Trois serveurs au lieu d’un</h3>
+<p>Vous louez deux serveurs de plus et répartissez des copies des conteneurs : deux serveurs avec le site et l’API, un avec la base de données et la file.</p>
+<p>La charge est désormais partagée (le CPU redescend vers 45 %) et, si un serveur tombe, il en reste d’autres pour servir les clients.</p>
+<p class="nt good"><b>Bon à savoir :</b> Grandir en ajoutant des machines, plutôt qu’en prenant une plus grosse, s’appelle la mise à l’échelle horizontale. C’est ainsi que grandissent presque tous les grands systèmes.</p></section>
+<section class="st"><h3><span>Étape 8 · Problème</span>Plus de machines, plus de travail</h3>
+<p>Une nuit, server-1 meurt. Les copies de server-2 tiennent bon mais sont surchargées, et personne ne relance ailleurs les conteneurs perdus.</p>
+<p>De nouvelles questions surgissent : sur quel serveur placer chaque conteneur ? Qui relance ce qui est tombé ? Comment changer de version sur 3 machines sans couper la boutique ?</p>
+<p class="nt warn"><b>Attention :</b> Le faire à la main, avec des scripts et des notes, marche pour 3 serveurs. Avec 30, c’est un travail à plein temps, et les erreurs humaines s’en mêlent.</p></section>
+<section class="st"><h3><span>Étape 9 · Concept</span>Un chef pour l’orchestre</h3>
+<p>Dans un orchestre, chaque musicien sait jouer de son instrument, mais il faut quelqu’un pour décider qui joue et quand. C’est le chef d’orchestre.</p>
+<p>Kubernetes est le chef d’orchestre des conteneurs. Il réunit les serveurs en un groupe, appelé cluster, et chaque serveur devient un nœud (node). Une partie spéciale, le plan de contrôle (control plane), prend les décisions à votre place.</p>
+<p class="nt good"><b>Bon à savoir :</b> Kubernetes a été créé par Google en 2014, inspiré d’un système interne nommé Borg, et il est aujourd’hui open source. On écrit souvent k8s : le 8 remplace les huit lettres entre le k et le s.</p></section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Vous dites quoi. Il gère comment.</h3>
+<p>Au lieu de donner des ordres pas à pas (« lance ceci ici, puis cela là-bas »), vous écrivez un fichier qui décrit ce que vous voulez : « je veux 2 copies du site, 2 de l’API, 1 base de données ».</p>
+<p>Kubernetes compare sans cesse ce souhait avec la réalité. Il manque une copie ? Il la crée. Un serveur est mort ? Il lance les copies sur un autre. C’est ce qu’on appelle l’état désiré.</p>
+<p class="nt key"><b>Idée clé :</b> Pensez à un climatiseur : vous choisissez 22 °C et il s’allume et s’éteint tout seul pour garder cette température. Vous déclarez l’état ; Kubernetes le poursuit sans relâche.</p>
+<pre><code>kubectl apply -f loja.yaml</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Résumé</span>Résumé : avant et après Kubernetes</h3>
+<p>Kubernetes ne rend pas votre code plus rapide. Il vous décharge du travail de surveiller, lancer, déplacer et mettre à jour des conteneurs sur de nombreuses machines.</p>
+<p class="nt good"><b>Bon à savoir :</b> Kubernetes demande un apprentissage. Pour un petit site sur un seul serveur, c’est parfois trop. Il brille quand il y a beaucoup de conteneurs et beaucoup de machines.</p>
+<table><thead><tr><th></th><th>Sans orchestrateur</th><th>Avec Kubernetes</th></tr></thead><tbody><tr><td>Où ça tourne</td><td>Vous choisissez</td><td>Le cluster choisit</td></tr><tr><td>Quand ça meurt</td><td>Vous relancez</td><td>Redémarre tout seul</td></tr><tr><td>Mise à jour</td><td>À la main, avec coupure</td><td>Progressive, sans coupure</td></tr><tr><td>Grandir</td><td>Machine par machine</td><td>Changer un nombre</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#intro-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/cluster/" rel="next">Leçon suivante : Anatomie d’un cluster</a></nav>
+</main>
+</body>
+</html>

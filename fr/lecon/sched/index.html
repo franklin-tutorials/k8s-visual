@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheduling : ressources, affinité et taints — Kubernetes Visual</title>
+<meta name="description" content="Comment décider où tourne chaque pod : réservations de CPU et de mémoire, quotas, labels, affinités, taints et maintenance des nœuds. Leçon du cours visuel et interactif de Kubernetes.">
+<link rel="canonical" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/">
+<link rel="icon" href="https://franklin-tutorials.github.io/k8s-visuel/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="pt-BR" href="https://franklin-tutorials.github.io/k8s-visuel/licao/sched/">
+<link rel="alternate" hreflang="en" href="https://franklin-tutorials.github.io/k8s-visuel/en/lesson/sched/">
+<link rel="alternate" hreflang="fr" href="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/">
+<link rel="alternate" hreflang="x-default" href="https://franklin-tutorials.github.io/k8s-visuel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kubernetes Visual">
+<meta property="og:title" content="Scheduling : ressources, affinité et taints">
+<meta property="og:description" content="Comment décider où tourne chaque pod : réservations de CPU et de mémoire, quotas, labels, affinités, taints et maintenance des nœuds.">
+<meta property="og:url" content="https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/">
+<meta property="og:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scheduling : ressources, affinité et taints">
+<meta name="twitter:description" content="Comment décider où tourne chaque pod : réservations de CPU et de mémoire, quotas, labels, affinités, taints et maintenance des nœuds.">
+<meta name="twitter:image" content="https://franklin-tutorials.github.io/k8s-visuel/assets/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Scheduling : ressources, affinité et taints","description":"Comment décider où tourne chaque pod : réservations de CPU et de mémoire, quotas, labels, affinités, taints et maintenance des nœuds.","url":"https://franklin-tutorials.github.io/k8s-visuel/fr/lecon/sched/","inLanguage":"fr","isAccessibleForFree":true,"timeRequired":"PT13M","educationalLevel":"Intermédiaire","learningResourceType":"Lesson","isPartOf":{"@type":"Course","name":"Kubernetes Visual","url":"https://franklin-tutorials.github.io/k8s-visuel/"}}</script>
+<style>
+body{margin:0;background:#f3ede4;color:#211e1b;font:16px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+main{max-width:46rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+a{color:#1d4ed8}.bc{font-size:.85rem;color:#6b6259}.bc a{color:inherit}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0}.lede{color:#4a433c}
+.chips span{display:inline-block;border:1.5px solid #211e1b;border-radius:99px;padding:.05rem .6rem;margin:0 .3rem .3rem 0;font-size:.8rem;background:#fffaf3}
+.cta{display:inline-block;margin:1rem 0;padding:.7rem 1.1rem;background:#cfe7b9;color:#211e1b;border:2px solid #211e1b;border-radius:10px;box-shadow:3px 3px 0 #211e1b;text-decoration:none;font-weight:700}
+.st{background:#fffaf3;border:1.5px solid #d9cfc2;border-radius:12px;padding:.4rem 1rem;margin:.8rem 0}
+.st h3 span{display:block;font-size:.75rem;color:#6b6259;font-weight:400}
+.nt{border-left:4px solid #9bc47a;padding-left:.7rem}.nt.warn{border-color:#e6a23c}.nt.key{border-color:#8b7bd8}
+pre{background:#211e1b;color:#f3ede4;padding:.6rem .8rem;border-radius:8px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d9cfc2;padding:.3rem .5rem;text-align:left}
+nav.pn{display:flex;flex-direction:column;gap:.4rem;margin-top:2rem}small{color:#6b6259}
+</style>
+</head>
+<body>
+<main>
+<p class="bc"><a href="../../../?lang=fr">Kubernetes Visual</a> / Exploitation · <a href="../../../licao/sched/" hreflang="pt-BR" lang="pt-BR">Português</a> · <a href="../../../en/lesson/sched/" hreflang="en" lang="en">English</a></p>
+<h1>Scheduling : ressources, affinité et taints</h1>
+<p class="lede">Comment décider où tourne chaque pod : réservations de CPU et de mémoire, quotas, labels, affinités, taints et maintenance des nœuds.</p>
+<p class="chips"><span>13 min</span><span>Intermédiaire</span><span>12 étapes</span></p>
+<a class="cta" href="../../../?lang=fr#sched-1">▶ Ouvrir la leçon interactive</a>
+<p><small>Ceci est la version texte. La leçon interactive contient le diagramme animé de chaque étape.</small></p>
+<h2>Ce que vous allez apprendre</h2>
+<ul><li>Comprendre requests, limits et classes QoS</li><li>Limiter les namespaces avec LimitRange et ResourceQuota</li><li>Choisir des nœuds avec nodeSelector et l’affinité</li><li>Utiliser taints et tolerations</li><li>Faire la maintenance avec cordon et drain</li><li>Comprendre les static pods et nodeName</li></ul>
+<h2>Étape par étape</h2>
+<section class="st"><h3><span>Étape 1 · Contexte</span>Rappel : qui choisit le nœud</h3>
+<p>Tout nouveau pod sans nœud passe par le scheduler. Il écarte les nœuds qui ne conviennent pas et note les autres.</p>
+<p>Dans cette leçon, vous apprendrez à influencer ce choix : dire ce dont le pod a besoin, où il peut tourner et où il ne peut pas.</p>
+</section>
+<section class="st"><h3><span>Étape 2 · Concept</span>Requests, limits et QoS</h3>
+<p>La request est la réservation : le scheduler ne place le pod que sur un nœud qui a autant de libre. La limit est le plafond : dépasser la limite de CPU ralentit le conteneur (throttling) ; dépasser celle de mémoire le tue (OOMKilled).</p>
+<p>De cette combinaison, le pod reçoit une classe QoS : Guaranteed (request égale à limit), Burstable (quelques valeurs définies) ou BestEffort (rien de défini).</p>
+<p class="nt key"><b>Idée clé :</b> Quand la mémoire manque sur un nœud, le kubelet expulse en général d’abord les pods BestEffort, puis les Burstable. Les Guaranteed passent en dernier.</p></section>
+<section class="st"><h3><span>Étape 3 · Problème</span>Les pods sans limites gênent leurs voisins</h3>
+<p>Un job de rapports a été créé sans requests ni limits. Le scheduler a cru qu’il n’avait besoin de rien et l’a placé sur node-2, déjà plein.</p>
+<p>Le job a dévoré toute la mémoire. Le kubelet a commencé à expulser des pods pour sauver le nœud.</p>
+<p class="nt warn"><b>Attention :</b> Sans requests, le scheduler travaille à l’aveugle. Sans limits, un seul pod peut dévorer tout le nœud.</p></section>
+<section class="st"><h3><span>Étape 4 · Solution</span>LimitRange et ResourceQuota</h3>
+<p>Un LimitRange fixe des valeurs par défaut et maximales par conteneur dans un namespace. Les pods sans requests reçoivent automatiquement les valeurs par défaut.</p>
+<p>Un ResourceQuota fixe le total du namespace : par exemple, au plus 4 CPU réservés et 10 pods. Au-delà, les demandes sont refusées avec « exceeded quota ».</p>
+<p class="nt good"><b>Bon à savoir :</b> Avec un quota de CPU ou de mémoire, chaque pod du namespace doit déclarer ses requests, sinon il est refusé. Un LimitRange avec des valeurs par défaut évite cela.</p>
+<pre><code>kubectl create quota loja --hard=requests.cpu=4,pods=10 -n loja</code></pre></section>
+<section class="st"><h3><span>Étape 5 · Concept</span>nodeSelector : choisir par étiquette</h3>
+<p>Les nœuds aussi ont des labels. Vous étiquetez node-2 avec disktype=ssd et, dans le pod, vous écrivez nodeSelector: disktype: ssd.</p>
+<p>Le scheduler ne considère que les nœuds qui ont ce label. Si aucun ne l’a, le pod reste Pending.</p>
+
+<pre><code>kubectl label node node-2 disktype=ssd</code></pre></section>
+<section class="st"><h3><span>Étape 6 · Concept</span>Node affinity : des règles plus riches</h3>
+<p>La node affinity fait ce que fait nodeSelector, avec plus d’options : des opérateurs comme In, NotIn et Exists, et deux niveaux.</p>
+<p>requiredDuringSchedulingIgnoredDuringExecution est obligatoire. preferredDuringSchedulingIgnoredDuringExecution est une préférence pondérée : le scheduler essaie, mais prend un autre nœud s’il le faut.</p>
+<p class="nt good"><b>Bon à savoir :</b> « IgnoredDuringExecution » signifie que si le label du nœud change ensuite, le pod déjà lancé n’est pas retiré.</p></section>
+<section class="st"><h3><span>Étape 7 · Concept</span>L’affinité entre pods</h3>
+<p>Vous pouvez aussi décider par rapport à d’autres pods. podAntiAffinity avec topologyKey: kubernetes.io/hostname dit : « pas deux réplicas sur le même nœud ».</p>
+<p>podAffinity fait l’inverse : elle rapproche des pods qui se parlent beaucoup, comme l’app et son cache.</p>
+<p class="nt key"><b>Idée clé :</b> L’anti-affinité disperse les réplicas : si un nœud tombe, une seule copie part avec lui.</p></section>
+<section class="st"><h3><span>Étape 8 · Concept</span>Taints et tolerations : le panneau « défense d’entrer »</h3>
+<p>Un taint est une marque sur un nœud qui repousse les pods. kubectl taint nodes node-3 gpu=true:NoSchedule fait que le scheduler évite node-3.</p>
+<p>Seuls les pods avec une toleration correspondante peuvent y entrer. C’est ainsi que des nœuds coûteux, comme ceux avec GPU, restent réservés.</p>
+
+<table><thead><tr><th>Effet</th><th>Ce qu’il fait</th></tr></thead><tbody><tr><td>NoSchedule</td><td>N’accepte pas de nouveaux pods</td></tr><tr><td>PreferNoSchedule</td><td>L’évite si possible</td></tr><tr><td>NoExecute</td><td>Expulse aussi les pods déjà présents</td></tr></tbody></table>
+<pre><code>kubectl taint nodes node-3 gpu=true:NoSchedule</code></pre></section>
+<section class="st"><h3><span>Étape 9 · Compromis</span>Compromis : tolérer n’est pas être attiré</h3>
+<p>Le pod de machine learning a la toleration, mais le scheduler l’a placé sur node-2. Une toleration permet seulement d’entrer sur le nœud marqué ; elle n’y oblige pas.</p>
+<p>Pour être sûr qu’il aille sur le nœud GPU, combinez la toleration avec une node affinity (ou un nodeSelector) visant ce nœud.</p>
+<p class="nt warn"><b>Attention :</b> Le taint éloigne les autres. L’affinité attire le bon. Pour réserver un nœud, utilisez les deux.</p></section>
+<section class="st"><h3><span>Étape 10 · Concept</span>Maintenance : cordon et drain</h3>
+<p>kubectl cordon node-2 marque le nœud SchedulingDisabled : plus rien de nouveau n’y entre, et ce qui s’y trouve continue de tourner.</p>
+<p>kubectl drain node-2 fait le cordon et évacue aussi les pods proprement, pour qu’ils soient recréés sur d’autres nœuds. Après la maintenance, kubectl uncordon le rouvre.</p>
+<p class="nt warn"><b>Attention :</b> Drain s’arrête devant les pods de DaemonSet et ceux avec emptyDir. Utilisez --ignore-daemonsets et --delete-emptydir-data en sachant ce que fait chacun.</p>
+<pre><code>kubectl drain node-2 --ignore-daemonsets --delete-emptydir-data</code></pre></section>
+<section class="st"><h3><span>Étape 11 · Concept</span>Static pods et nodeName</h3>
+<p>Les composants du plan de contrôle (etcd, API server, scheduler) sont des static pods : des fichiers YAML dans /etc/kubernetes/manifests que le kubelet démarre lui-même, sans le scheduler.</p>
+<p>Et nodeName dans un pod court-circuite le scheduler : le pod va directement sur le nœud indiqué. Utile quand le scheduler est en panne.</p>
+<p class="nt key"><b>Idée clé :</b> Un static pod apparaît dans kubectl avec le nom du nœud à la fin (comme etcd-controlplane). Pour le changer, modifiez le fichier ; le supprimer avec kubectl ne sert à rien.</p></section>
+<section class="st"><h3><span>Étape 12 · Résumé</span>Résumé : comment influencer le scheduler</h3>
+<p>Les ressources disent combien, les labels et affinités disent où, les taints disent où ne pas aller.</p>
+
+<table><thead><tr><th>Fonction</th><th>Effet</th></tr></thead><tbody><tr><td>requests/limits</td><td>Réservation et plafond par conteneur</td></tr><tr><td>LimitRange/Quota</td><td>Défauts et totaux par namespace</td></tr><tr><td>nodeSelector/affinity</td><td>Attire vers certains nœuds</td></tr><tr><td>taint/toleration</td><td>Éloigne de certains nœuds</td></tr><tr><td>cordon/drain</td><td>Met un nœud hors service</td></tr></tbody></table></section>
+<a class="cta" href="../../../?lang=fr#sched-1">▶ Ouvrir la leçon interactive</a>
+<nav class="pn"><a href="../../../fr/lecon/escala/" rel="prev">Leçon précédente : Mise à l’échelle automatique</a><a href="../../../fr/lecon/rollout/" rel="next">Leçon suivante : Mettre à jour sans coupure</a></nav>
+</main>
+</body>
+</html>
